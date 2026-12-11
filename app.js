@@ -32,7 +32,7 @@ function addItem(it,cat,extra){
   IDX[it.id]=Object.assign({id:it.id,t:it.t,ch:it.ch,d:it.d||'',cat:cat},extra||{});
   (BYCAT[cat]=BYCAT[cat]||[]).push(it.id);
 }
-['films','poems','duas','lectures','quran','archive','adhan','debates','programs','new'].forEach(c=>(LIB[c]||[]).forEach(it=>addItem(it,c)));
+['films','poems','iran','duas','lectures','quran','archive','adhan','debates','programs','new'].forEach(c=>(LIB[c]||[]).forEach(it=>addItem(it,c)));
 (LIB.series||[]).forEach(s=>(s.eps||[]).forEach(e=>addItem({id:e.id,t:e.t,ch:s.ch,d:e.d},'series',{seriesId:s.id,n:e.n})));
 const TOTAL=Object.keys(IDX).length;
 const SERIES=LIB.series||[];
