@@ -1,5 +1,5 @@
-const CACHE="nour-alitra-v48";
-const SHELL=['./','index.html','app.css','app.js','data.js','manifest.webmanifest','icon-192.png','icon-512.png'];
+const CACHE="nour-alitra-v49";
+const SHELL=['./','index.html','app.css','app.js','data.js','manifest.webmanifest','icon-192.png','icon-512.png','fonts/amiri-ar.woff2','fonts/aref-ar.woff2'];
 self.addEventListener('install',e=>{self.skipWaiting();});
 self.addEventListener('activate',e=>{
   e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));

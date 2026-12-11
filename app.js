@@ -28,7 +28,7 @@ const CATS = {
   docs:{title:'وثائقيات', sub:'أفلام وثائقية من العتبة العباسية المقدسة'}
 };
 const ORDER=['films','series','kids','programs','mervat','researchers','scholars','reciters','najaf','poems','iran','docs','duas','lectures','quran','adhan','archive','marja'];
-const STORE={fav:'ni_favs',hist:'ni_hist',theme:'ni_theme'};
+const STORE={fav:'ni_favs',hist:'ni_hist',theme:'ni_theme',font:'ni_font',radius:'ni_rad'};
 
 const $=(s,r)=>(r||document).querySelector(s);
 const el=(tag,cls,html)=>{const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;};
@@ -752,7 +752,19 @@ function inquirySheet(){
 }
 
 /* ---------- themes ---------- */
-const THEMES=[['gold','ذهبي على أخضر'],['night','ليلي أزرق'],['maroon','كربلائي'],['light','نهاري فاتح']];
+const THEMES=[['gold','ذهبي'],['yellow','أصفر'],['green','أخضر'],['red','أحمر'],['teal','فيروزي'],['violet','بنفسجي'],['maroon','كربلائي'],['night','ليلي'],['light','نهاري']];
+const FONTS=[['tajawal','تجوال','عصري'],['amiri','أميري','نسخ'],['aref','عارف رقعة','عريض']];
+const RADII=[['sharp','حاد'],['soft','ناعم'],['round','دائري']];
+function applyFont(f){
+  if(!FONTS.some(x=>x[0]===f)) f='tajawal';
+  document.documentElement.setAttribute('data-font',f);
+  save(STORE.font,f);
+}
+function applyRadius(r){
+  if(!RADII.some(x=>x[0]===r)) r='soft';
+  document.documentElement.setAttribute('data-radius',r);
+  save(STORE.radius,r);
+}
 function applyTheme(t){
   if(!THEMES.some(x=>x[0]===t)) t='gold';
   document.documentElement.setAttribute('data-theme',t);
@@ -763,14 +775,35 @@ function applyTheme(t){
 }
 function themeSheet(){
   const old=$('#th-sheet'); if(old) old.remove();
+  const curT=document.documentElement.getAttribute('data-theme')||'gold';
+  const curF=document.documentElement.getAttribute('data-font')||'tajawal';
+  const curR=document.documentElement.getAttribute('data-radius')||'soft';
   const s=el('div','sheet install-sheet'); s.id='th-sheet';
   s.innerHTML=`<div class="sheet-head"><b>المظهر</b>
     <button class="icon-btn" id="th-close" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
-    <div class="install-body theme-grid">${THEMES.map(([k,n])=>`<button class="theme-pick ${document.documentElement.getAttribute('data-theme')===k?'on':''}" data-t="${k}" type="button"><span class="sw sw-${k}"></span>${n}</button>`).join('')}</div>`;
+    <div class="install-body">
+      <div class="pick-h">الألوان</div>
+      <div class="theme-grid">${THEMES.map(([k,n])=>`<button class="theme-pick ${curT===k?'on':''}" data-t="${k}" type="button"><span class="sw sw-${k}"></span>${n}</button>`).join('')}</div>
+      <div class="pick-h">الخط</div>
+      <div class="font-grid">${FONTS.map(([k,n,d])=>`<button class="font-pick ${curF===k?'on':''}" data-f="${k}" type="button" style="font-family:${k==='amiri'?"'Amiri'":k==='aref'?"'Aref Ruqaa'":"'Tajawal'"},sans-serif">${n}<small>${d}</small></button>`).join('')}</div>
+      <div class="pick-h">الشكل</div>
+      <div class="shape-grid">${RADII.map(([k,n])=>`<button class="shape-pick ${curR===k?'on':''}" data-r="${k}" type="button"><i></i>${n}</button>`).join('')}</div>
+    </div>`;
   document.body.appendChild(s);
   s.querySelector('#th-close').onclick=()=>s.remove();
   s.addEventListener('click',e=>{if(e.target===s)s.remove();});
-  s.querySelectorAll('.theme-pick').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.t); s.remove();});
+  s.querySelectorAll('.theme-pick').forEach(b=>b.onclick=()=>{
+    applyTheme(b.dataset.t);
+    s.querySelectorAll('.theme-pick').forEach(x=>x.classList.toggle('on',x===b));
+  });
+  s.querySelectorAll('.font-pick').forEach(b=>b.onclick=()=>{
+    applyFont(b.dataset.f);
+    s.querySelectorAll('.font-pick').forEach(x=>x.classList.toggle('on',x===b));
+  });
+  s.querySelectorAll('.shape-pick').forEach(b=>b.onclick=()=>{
+    applyRadius(b.dataset.r);
+    s.querySelectorAll('.shape-pick').forEach(x=>x.classList.toggle('on',x===b));
+  });
 }
 
 /* ---------- router ---------- */
@@ -848,6 +881,8 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 
 /* ---------- boot ---------- */
 applyTheme(load(STORE.theme,'gold'));
+applyFont(load(STORE.font,'tajawal'));
+applyRadius(load(STORE.radius,'soft'));
 const sp=$('#splash');
 if(sp&&/nosplash/.test(location.search)){sp.classList.add('gone'); sp.style.display='none';}
 setTimeout(()=>{if(sp) sp.classList.add('gone');},1500);
