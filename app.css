@@ -242,3 +242,12 @@ html[data-theme="light"] .install-sheet{background:#fff}
 .appfoot{padding:22px 16px 12px;text-align:center;display:flex;flex-direction:column;gap:6px}
 .appfoot .credit{font-size:14px;font-weight:800;color:var(--gold2);letter-spacing:.3px}
 .tabbar a{flex:1}
+
+.featrow{display:flex;gap:10px;overflow-x:auto;padding:6px 16px 10px;scrollbar-width:none}
+.featrow::-webkit-scrollbar{display:none}
+.featcard{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;align-items:flex-start;min-width:140px;
+  border:1px solid var(--line);background:linear-gradient(150deg,rgba(233,185,73,.16),rgba(255,255,255,.03));
+  color:var(--text);border-radius:16px;padding:12px 14px;text-align:right}
+.featcard b{font-size:14px}
+.featcard span{font-size:11px;color:var(--muted)}
+.featcard .dot{width:7px;height:7px;border-radius:50%;background:var(--gold)}

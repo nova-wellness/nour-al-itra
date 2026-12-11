@@ -178,6 +178,16 @@ function viewCat(key,params){
   if(key==='poems'){
     const counts={}; list.forEach(x=>{if(x.ch)counts[x.ch]=(counts[x.ch]||0)+1;});
     const names=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
+    const FEAT=['زيد بقر الشام','وطن النجفي','محمد باقر الخاقاني','باسم الكربلائي','سيد سلام الحسيني','حيدر البياتي','نزار القطري','مرتضى الحميداوي'];
+    const fr=el('div','featrow');
+    FEAT.forEach(n=>{
+      if(!counts[n]) return;
+      const b=el('button','featcard'); b.type='button';
+      b.innerHTML=`<span class="dot"></span><b>${esc(n)}</b><span>${counts[n]} قصيدة</span>`;
+      b.onclick=()=>{active=n; location.hash='#/cat/poems?r='+encodeURIComponent(n);};
+      fr.appendChild(b);
+    });
+    if(fr.children.length){ app.appendChild(Object.assign(el('div','section-head'),{style:'padding:10px 16px 0',innerHTML:'<h2><span></span>رواديد مميزون</h2>'})); app.appendChild(fr); }
     const f=el('div','filters');
     ['الكل'].concat(names).forEach(c=>{
       const b=el('button',c===active?'on':'',esc(c)+(c==='الكل'?` (${list.length})`:` (${counts[c]})`));
