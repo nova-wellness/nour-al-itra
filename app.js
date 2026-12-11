@@ -355,6 +355,7 @@ let current=null;
 function play(id){
   const it=IDX[id]; if(!it) return;
   current=id; sheet.classList.add('hide');
+  try{ if(!(history.state&&history.state.player)) history.pushState({player:id},'','#'+ (location.hash.replace(/^#/,'')||'/home')); }catch(e){}
   player.classList.remove('hide'); document.body.style.overflow='hidden';
   $('#btn-fav').style.display='';
   frame.src=`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1&hl=ar&cc_lang_pref=ar`;
@@ -378,10 +379,16 @@ function play(id){
   hist.unshift({id:id,ts:Date.now()}); save(STORE.hist,hist.slice(0,40));
 }
 $('#btn-player-close').addEventListener('click',closePlayer);
+let closingFromHistory=false;
 function closePlayer(){
-  player.classList.add('hide'); frame.src=''; document.body.style.overflow='';
+  player.classList.add('hide'); frame.src=''; document.body.style.overflow=''; current=null;
   if(location.hash.indexOf('#/home')===0) viewHome();
+  if(!closingFromHistory && history.state && history.state.player){ closingFromHistory=true; try{history.back();}catch(e){} }
 }
+window.addEventListener('popstate',function(){
+  if(!player.classList.contains('hide')){ closingFromHistory=true; closePlayer(); closingFromHistory=false; return; }
+  route();
+});
 $('#btn-fav').addEventListener('click',()=>{
   if(!current) return;
   let favs=load(STORE.fav,[]);
@@ -463,6 +470,8 @@ function route(){
   const t=document.querySelector('.tabbar a[data-tab="'+tabFor+'"]');
   if(t) t.classList.add('active');
   window.scrollTo(0,0);
+  const backBtn=document.getElementById('btn-back');
+  if(backBtn) backBtn.hidden = (parts[0]==='home'||!parts[0]);
   if(parts[0]==='home'||!parts[0]) return viewHome();
   if(parts[0]==='cat') return viewCat(parts[1]||'films',params);
   if(parts[0]==='series') return viewSeries(parts[1]);
@@ -472,6 +481,12 @@ function route(){
   if(parts[0]==='about') return viewAbout();
   return viewMore();
 }
+const _bb=document.getElementById('btn-back');
+if(_bb) _bb.addEventListener('click',function(){
+  if(!player.classList.contains('hide')){ closePlayer(); return; }
+  if(history.length>1 && location.hash && location.hash!=='#/home'){ history.back(); }
+  else { location.hash='#/home'; }
+});
 window.addEventListener('hashchange',route);
 
 /* ---------- pwa / install ---------- */
