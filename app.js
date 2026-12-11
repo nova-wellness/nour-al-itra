@@ -14,9 +14,11 @@ const CATS = {
   adhan:{title:'أذان المراقد', sub:'الأذان من العتبات المقدسة'},
   archive:{title:'بث سابق', sub:'أرشيف البث المباشر للقنوات الرسمية'},
   iran:{title:'رواديد إيران', sub:'لطميات ومدائح من أشهر مداحي إيران — من قنواتهم الرسمية'},
-  kids:{title:'أطفال وقصص', sub:'أناشيد وبرامج وقصص أهل البيت للأطفال'}
+  kids:{title:'أطفال وقصص', sub:'أناشيد وبرامج وقصص أهل البيت للأطفال'},
+  fatwa:{title:'فتاوى وأحكام', sub:'فتاوى وأحكام شرعية'},
+  docs:{title:'وثائقيات', sub:'أفلام وثائقية من العتبة العباسية المقدسة'}
 };
-const ORDER=['films','series','poems','iran','kids','duas','quran','lectures','programs','debates','adhan','archive'];
+const ORDER=['films','series','poems','iran','kids','fatwa','docs','duas','quran','lectures','programs','debates','adhan','archive'];
 const STORE={fav:'ni_favs',hist:'ni_hist',theme:'ni_theme'};
 
 const $=(s,r)=>(r||document).querySelector(s);
@@ -33,7 +35,7 @@ function addItem(it,cat,extra){
   IDX[it.id]=Object.assign({id:it.id,t:it.t,ch:it.ch,d:it.d||'',cat:cat},extra||{});
   (BYCAT[cat]=BYCAT[cat]||[]).push(it.id);
 }
-['films','poems','iran','kids','duas','lectures','quran','archive','adhan','debates','programs','new'].forEach(c=>(LIB[c]||[]).forEach(it=>addItem(it,c)));
+['films','poems','iran','kids','fatwa','docs','duas','lectures','quran','archive','adhan','debates','programs','new'].forEach(c=>(LIB[c]||[]).forEach(it=>addItem(it,c)));
 (LIB.series||[]).forEach(s=>(s.eps||[]).forEach(e=>addItem({id:e.id,t:e.t,ch:s.ch,d:e.d},'series',{seriesId:s.id,n:e.n})));
 const TOTAL=Object.keys(IDX).length;
 const SERIES=LIB.series||[];
