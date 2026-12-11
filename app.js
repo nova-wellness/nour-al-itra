@@ -2,6 +2,7 @@
 'use strict';
 const LIB = window.LIB || {};
 const SCHOLARS = LIB.scholars || [];
+const RECITERS = LIB.reciters || [];
 const CONTACT_WA = '201008615980';
 const CATS = {
   films:{title:'أفلام', sub:'أفلام سينمائية عن أهل البيت والأنبياء، مدبلجة للعربية'},
@@ -10,6 +11,7 @@ const CATS = {
   mervat:{title:'د. ميرفت عمد', sub:'محاضرات في العقيدة والفلسفة — من منصة عليون'},
   researchers:{title:'باحثين ومحاضرين', sub:'باحثون ومحاضرون وليسوا مراجع دينية — المصدر باسم كل واحد'},
   scholars:{title:'علماء ومحاضرين', sub:'لكل عالم صفحته — محاضرات ومناظرات من قنواتهم الرسمية'},
+  reciters:{title:'رواديد', sub:'لكل رادود صفحته — لطميات وقصائد من قناته'},
   marja:{title:'المرجعية', sub:'الموقع الرسمي لمكتب سماحة السيد السيستاني'},
   poems:{title:'قصائد ولطميات', sub:'من القنوات الرسمية للرواديد'},
   duas:{title:'أدعية وزيارات', sub:'أدعية وزيارات بصوت القراء'},
@@ -20,7 +22,7 @@ const CATS = {
   iran:{title:'رواديد إيران', sub:'لطميات ومدائح من أشهر مداحي إيران — من قنواتهم الرسمية'},
   docs:{title:'وثائقيات', sub:'أفلام وثائقية من العتبة العباسية المقدسة'}
 };
-const ORDER=['films','series','programs','mervat','researchers','scholars','poems','iran','docs','duas','lectures','quran','adhan','archive','marja'];
+const ORDER=['films','series','programs','mervat','researchers','scholars','reciters','poems','iran','docs','duas','lectures','quran','adhan','archive','marja'];
 const STORE={fav:'ni_favs',hist:'ni_hist',theme:'ni_theme'};
 
 const $=(s,r)=>(r||document).querySelector(s);
@@ -191,6 +193,7 @@ function viewHome(){
     ['مسلسلات',SERIES.map(s=>posterSeries(s)),'#/cat/series','cinema'],
     ['علماء ومحاضرين',SCHOLARS.map(sch=>scholarCard(sch)),'#/cat/scholars','cinema'],
     ['أحدث المحاضرات',SCHOLARS.flatMap(sch=>(LIB[sch.key]||[]).slice(0,5).map(x=>posterTalk(x))).slice(0,14),'#/cat/scholars','cinema'],
+    ['رواديد',RECITERS.slice(0,14).map(r=>reciterCard(r)),'#/cat/reciters','cinema'],
     ['قصائد ولطميات',(LIB.poems||[]).slice(0,14).map(x=>x.id),'#/cat/poems'],
     ['أدعية وزيارات',(LIB.duas||[]).slice(0,12).map(x=>x.id),'#/cat/duas'],
     ['قرآن وتلاوات',(LIB.quran||[]).slice(0,10).map(x=>x.id),'#/cat/quran'],
@@ -237,6 +240,10 @@ function viewCat(key,params){
   if(key==='series'){
     app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>مسلسلات</h1><p>${SERIES.length} مسلسل — حلقات كاملة</p>`}));
     const g=el('div','pgrid'); SERIES.forEach(s=>g.appendChild(posterSeries(s))); app.appendChild(g); return;
+  }
+  if(key==='reciters'){
+    app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>رواديد</h1><p>${RECITERS.length} رادود — لكل واحد صفحته</p>`}));
+    const g=el('div','pgrid'); RECITERS.forEach(r=>g.appendChild(reciterCard(r))); app.appendChild(g); return;
   }
   if(key==='scholars'){
     app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>علماء ومحاضرين</h1><p>${SCHOLARS.length} — لكل واحد صفحته ومحاضراته</p>`}));
@@ -301,6 +308,35 @@ function viewCat(key,params){
   }
   more.onclick=chunk;
   paint();
+}
+
+function reciterCard(r){
+  const list=(LIB.poems||[]).filter(x=>x.ch===r.name);
+  const cover=list[0]?list[0].id:'';
+  const a=el('div','poster');
+  a.innerHTML=`<img loading="lazy" alt="" src="${thumb(cover,'maxresdefault.jpg')}"><div class="pv"></div>
+    <span class="pb">رادود</span><span class="pm">${r.n} مادة</span>
+    <div class="pt">${esc(r.name)}</div>`;
+  const img=a.querySelector('img'); img.onerror=function(){this.onerror=null;this.src=thumb(cover);};
+  a.onclick=()=>{location.hash='#/reciter/'+r.k;};
+  return a;
+}
+function viewReciter(k){
+  const r=RECITERS.find(x=>x.k===k); clear();
+  if(!r){ location.hash='#/cat/reciters'; return; }
+  const list=(LIB.poems||[]).filter(x=>x.ch===r.name);
+  app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>${esc(r.name)}</h1><p>${list.length} قصيدة ولطمية · الأحدث أولاً</p>`}));
+  if(list[0]){
+    const s0=list[0], sp=el('section','spot');
+    sp.innerHTML=`<img alt="" src="${thumb(s0.id,'maxresdefault.jpg')}"><div class="sv"></div>
+      <div class="sb"><div class="sk">الأحدث</div><h2>${esc(s0.t)}</h2>
+      <div class="tags">${s0.d?`<span class="tag">${esc(s0.d)}</span>`:''}<span class="tag">${esc(r.name)}</span></div>
+      <button class="play" type="button">شاهد الآن</button></div>`;
+    const si=sp.querySelector('img'); si.onerror=function(){this.onerror=null;this.src=thumb(s0.id);};
+    sp.querySelector('.play').onclick=()=>play(s0.id);
+    app.appendChild(sp);
+  }
+  const g=el('div','pgrid'); list.forEach(x=>g.appendChild(posterTalk(x))); app.appendChild(g);
 }
 
 function viewSeries(id){
@@ -384,6 +420,7 @@ function viewMore(){
     ['#/cat/mervat','د. ميرفت عمد','محاضرات من عليون'],
     ['#/cat/researchers','باحثين ومحاضرين','باحثون لا مراجع دينية'],
     ['#/cat/scholars','علماء ومحاضرين','محاضرات ومناظرات لكل عالم'],
+    ['#/cat/reciters','رواديد','لطميات وقصائد لكل رادود'],
     ['#/cat/marja','المرجعية','الموقع الرسمي للمكتب'],
     ['#/cat/archive','بث سابق','أرشيف القنوات'],
     ['#/favs','المفضلة','ما حفظته للرجوع إليه'],
@@ -560,6 +597,7 @@ function route(){
   if(parts[0]==='cat') return viewCat(parts[1]||'films',params);
   if(parts[0]==='series') return viewSeries(parts[1]);
   if(parts[0]==='scholar') return viewScholar(parts[1]);
+  if(parts[0]==='reciter') return viewReciter(parts[1]);
   if(parts[0]==='live') return viewLive();
   if(parts[0]==='index') return viewIndex();
   if(parts[0]==='favs') return viewFavs();
