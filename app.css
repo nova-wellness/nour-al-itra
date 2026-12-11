@@ -308,3 +308,8 @@ html[data-theme="light"] .install-sheet{background:#fff}
 .lb-x{background:transparent;border:1px solid var(--line);color:var(--gold2);border-radius:999px;padding:7px 16px;font-weight:800}
 @media(min-width:560px){.gal-grid{grid-template-columns:repeat(3,1fr)}}
 .rail .gal-card{flex:0 0 44%;max-width:190px;scroll-snap-align:start}
+
+/* ---------- player: related row ---------- */
+.player-more{padding:14px 16px 6px}
+.player-more h3{font-size:14px;margin:0 0 10px;color:var(--gold2);font-weight:800}
+.player-more .rail{padding:0}

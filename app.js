@@ -441,7 +441,6 @@ function openLive(c){
   $('#player-title').textContent='بث مباشر';
   $('#player-name').textContent=c.name;
   $('#player-sub').textContent=ytId?'بث القناة الرسمية على يوتيوب — لو ظهر «الفيديو غير متوفر» افتحه من الزر بالأسفل':'القناة غير مباشرة الآن — افتح صفحة القناة على يوتيوب';
-  $('#btn-yt').href=ytId?'https://www.youtube.com/watch?v='+ytId:'https://www.youtube.com/'+c.handle+'/live';
   $('#btn-fav').style.display='none'; $('#btn-next').classList.add('hide');
   $('#player-eps').innerHTML='';
   current=null;
@@ -600,7 +599,6 @@ function play(id){
   $('#player-title').textContent=it.ch||'';
   $('#player-name').textContent=it.t;
   $('#player-sub').textContent=(it.d?it.d+' · ':'')+(it.ch||'');
-  $('#btn-yt').href='https://www.youtube.com/watch?v='+id;
   const favs=load(STORE.fav,[]);
   $('#btn-fav').textContent=favs.indexOf(id)>=0?'★ في المفضلة':'أضف للمفضلة';
   const s=it.seriesId?SERIES.find(x=>x.id===it.seriesId):null;
@@ -613,6 +611,15 @@ function play(id){
     s.eps.forEach(e=>{const b=el('button',e.id===id?'on':'','ح '+e.n); b.type='button'; b.onclick=()=>play(e.id); strip.appendChild(b);});
     setTimeout(()=>{const on=strip.querySelector('button.on'); if(on) on.scrollIntoView({inline:'center',block:'nearest'});},100);
   } else nextBtn.classList.add('hide');
+  const rel=$('#player-related');
+  if(rel){
+    rel.innerHTML='';
+    const pool=(LIB[it.cat]||[]).filter(x=>x.id!==id);
+    const same=pool.filter(x=>it.ch&&x.ch===it.ch);
+    const rest=pool.filter(x=>!it.ch||x.ch!==it.ch);
+    const pick=same.concat(rest).slice(0,14);
+    pick.forEach(x=>rel.appendChild(posterEl(x.id,x.t,it.ch===x.ch?'نفس القناة':'مقترح',x.d||'',()=>play(x.id))));
+  }
   const hist=load(STORE.hist,[]).filter(h=>h.id!==id);
   hist.unshift({id:id,ts:Date.now()}); save(STORE.hist,hist.slice(0,40));
 }
