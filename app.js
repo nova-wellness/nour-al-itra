@@ -3,6 +3,7 @@
 const LIB = window.LIB || {};
 const SCHOLARS = LIB.scholars || [];
 const RECITERS = LIB.reciters || [];
+const dsec=d=>{const p=String(d||'').split(':').map(Number);return p.length===3?p[0]*3600+p[1]*60+p[2]:(p.length===2?p[0]*60+p[1]:0);};
 const CONTACT_WA = '201008615980';
 const CATS = {
   films:{title:'أفلام', sub:'أفلام سينمائية عن أهل البيت والأنبياء، مدبلجة للعربية'},
@@ -258,7 +259,7 @@ function viewCat(key,params){
     const nl=(LIB.najaf||[]);
     app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>محرم في النجف</h1><p>${nl.length} مادة — مواكب وتغطيات ومجالس من النجف الأشرف</p>`}));
     if(nl[0]){
-      const s0=nl[0], sp=el('section','spot');
+      const s0=nl.slice().sort((x,y)=>dsec(y.d)-dsec(x.d))[0], sp=el('section','spot');
       sp.innerHTML=`<img alt="" src="${thumb(s0.id,'maxresdefault.jpg')}"><div class="sv"></div>
         <div class="sb"><div class="sk">من النجف الأشرف</div><h2>${esc(s0.t)}</h2>
         <div class="tags">${s0.d?`<span class="tag">${esc(s0.d)}</span>`:''}<span class="tag">${esc(s0.ch||'')}</span></div>
