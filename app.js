@@ -1,297 +1,364 @@
 (function(){
 'use strict';
 const LIB = window.LIB || {};
+const CONTACT_WA = '201008615980';
 const CATS = {
-  films:{title:'أفلام', sub:'أفلام سينمائية عن أهل البيت والأنبياء، مدبلجة ومترجمة للعربية'},
+  films:{title:'أفلام', sub:'أفلام سينمائية عن أهل البيت والأنبياء، مدبلجة للعربية'},
+  series:{title:'مسلسلات', sub:'مسلسلات كاملة عن أهل البيت وسيرتهم'},
   poems:{title:'قصائد ولطميات', sub:'من القنوات الرسمية للرواديد'},
   duas:{title:'أدعية وزيارات', sub:'أدعية وزيارات بصوت القراء'},
-  lectures:{title:'مجالس ومنبر', sub:'محاضرات ومجالس حسينية'}
+  quran:{title:'قرآن وتلاوات', sub:'تلاوات من المحافل القرآنية في العتبات المقدسة'},
+  lectures:{title:'مجالس ومنبر', sub:'محاضرات ومجالس حسينية'},
+  programs:{title:'برامج', sub:'برامج قرآنية ودينية'},
+  debates:{title:'مناظرات', sub:'مناظرات وحوارات عقدية'},
+  adhan:{title:'أذان المراقد', sub:'الأذان من العتبات المقدسة'},
+  archive:{title:'بث سابق', sub:'أرشيف البث المباشر للقنوات الرسمية'}
 };
-const STORE = {fav:'ni_favs', hist:'ni_hist'};
+const ORDER=['films','series','poems','duas','quran','lectures','programs','debates','adhan','archive'];
+const STORE={fav:'ni_favs',hist:'ni_hist',theme:'ni_theme'};
 
-/* ---------- helpers ---------- */
-const $ = (s,r)=> (r||document).querySelector(s);
-const el = (tag,cls,html)=>{const e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e;};
-const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const thumb = (id,q)=> `https://i.ytimg.com/vi/${id}/${q||'hqdefault.jpg'}`;
+const $=(s,r)=>(r||document).querySelector(s);
+const el=(tag,cls,html)=>{const e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const thumb=(id,q)=>`https://i.ytimg.com/vi/${id}/${q||'hqdefault.jpg'}`;
 function load(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 
 /* ---------- index ---------- */
-const IDX = {};
+const IDX={}; const BYCAT={};
 function addItem(it,cat,extra){
-  if(!it || !it.id) return;
-  IDX[it.id] = Object.assign({id:it.id,t:it.t,ch:it.ch,d:it.d,s:it.s||0,cat:cat}, extra||{});
+  if(!it||!it.id) return;
+  IDX[it.id]=Object.assign({id:it.id,t:it.t,ch:it.ch,d:it.d||'',cat:cat},extra||{});
+  (BYCAT[cat]=BYCAT[cat]||[]).push(it.id);
 }
-(LIB.films||[]).forEach(it=>addItem(it,'films'));
-(LIB.poems||[]).forEach(it=>addItem(it,'poems'));
-(LIB.duas||[]).forEach(it=>addItem(it,'duas'));
-(LIB.lectures||[]).forEach(it=>addItem(it,'lectures'));
-(LIB.series||[]).forEach(s=>s.eps.forEach(e=>addItem({id:e.id,t:e.t,ch:s.ch,d:e.d},'series',{seriesId:s.id,n:e.n})));
-const TOTAL = Object.keys(IDX).length;
-const SERIES = LIB.series||[];
+['films','poems','duas','lectures','quran','archive','adhan','debates','programs'].forEach(c=>(LIB[c]||[]).forEach(it=>addItem(it,c)));
+(LIB.series||[]).forEach(s=>(s.eps||[]).forEach(e=>addItem({id:e.id,t:e.t,ch:s.ch,d:e.d},'series',{seriesId:s.id,n:e.n})));
+const TOTAL=Object.keys(IDX).length;
+const SERIES=LIB.series||[];
+const LIVE=LIB.live||[];
+const countOf=c=>c==='series'?SERIES.length:((LIB[c]||[]).length);
 
 /* ---------- card ---------- */
 function card(id,opts){
-  const it = IDX[id]; if(!it) return el('div');
-  opts = opts||{};
-  const a = el('article','card');
-  a.dataset.id = id;
-  let badge = '';
-  if(it.cat==='series') badge = `<span class="badge series">مسلسل · ح ${it.n}</span>`;
-  else if(opts.badge) badge = `<span class="badge">${esc(opts.badge)}</span>`;
-  a.innerHTML = `<div class="thumb"><img loading="lazy" src="${thumb(id)}" alt="${esc(it.t)}">${it.d?`<span class="dur">${esc(it.d)}</span>`:''}${badge}</div>
+  const it=IDX[id]; if(!it) return el('div');
+  opts=opts||{};
+  const a=el('article','card'); a.dataset.id=id;
+  let badge='';
+  if(it.cat==='series') badge=`<span class="badge series">مسلسل · ح ${it.n}</span>`;
+  else if(it.cat==='archive') badge=`<span class="badge">بث سابق</span>`;
+  else if(opts.badge) badge=`<span class="badge">${esc(opts.badge)}</span>`;
+  a.innerHTML=`<div class="thumb"><img loading="lazy" src="${thumb(id)}" alt="${esc(it.t)}">${it.d?`<span class="dur">${esc(it.d)}</span>`:''}${badge}</div>
     <h3>${esc(it.t)}</h3><p>${esc(it.ch||'')}</p>`;
   a.addEventListener('click',()=>play(id));
   return a;
 }
 function seriesCard(s){
-  const a = el('article','card');
-  a.innerHTML = `<div class="thumb"><img loading="lazy" src="${thumb(s.cover,'hqdefault.jpg')}" alt="${esc(s.name)}"><span class="badge series">مسلسل</span></div>
-    <h3>${esc(s.name)}</h3><p>${s.eps.length} حلقة</p>`;
+  const a=el('article','card');
+  a.innerHTML=`<div class="thumb"><img loading="lazy" src="${thumb(s.cover)}" alt="${esc(s.name)}"><span class="badge series">مسلسل</span></div>
+    <h3>${esc(s.name)}</h3><p>${s.eps.length} حلقة · ${esc(s.ch||'')}</p>`;
   a.addEventListener('click',()=>{location.hash='#/series/'+s.id;});
   return a;
 }
-function rail(items){
-  const r = el('div','rail');
-  items.forEach(x=> r.appendChild(x));
-  return r;
-}
-function sectionHead(title,moreHref){
-  const d = el('div','section-head');
-  d.innerHTML = `<h2><span></span>${esc(title)}</h2>` + (moreHref?`<a href="${moreHref}">الكل</a>`:'');
-  return d;
-}
+function rail(items){const r=el('div','rail'); items.forEach(x=>r.appendChild(x)); return r;}
+function sectionHead(title,moreHref){const d=el('div','section-head'); d.innerHTML=`<h2><span></span>${esc(title)}</h2>`+(moreHref?`<a href="${moreHref}">الكل</a>`:''); return d;}
 
 /* ---------- views ---------- */
-const app = $('#app');
-function clear(){ app.innerHTML=''; }
+const app=$('#app');
+function clear(){app.innerHTML='';}
+
+function installCard(){
+  const wrap=el('div','ib-wrap');
+  const d=el('div','installbar'); d.id='installbar';
+  d.innerHTML=`<img class="ib-icon" src="icon-192.png" alt="">
+    <div class="ib-txt"><b>ثبّت «نور العترة» على موبايلك</b><span>يفتح في ثانية، بدون متصفح ولا إعلانات</span></div>
+    <button class="btn gold ib-btn" id="ib-install" type="button">تثبيت</button>`;
+  const apk=el('div','ib-apk');
+  apk.innerHTML=`<a href="NourAlItra-1.0.apk" download>تحميل ملف APK للأندرويد</a><span>·</span><a href="#/about">طريقة التثبيت</a>`;
+  wrap.appendChild(d); wrap.appendChild(apk);
+  setTimeout(()=>{const b=$('#ib-install'); if(b) b.onclick=doInstall;},0);
+  return wrap;
+}
 
 function viewHome(){
   clear();
-  const feat = [];
-  const byId = id => IDX[id] || {};
-  ['zqZ4X_SiccU','U_FESEIBa1Q','QS0TECOFgFE','xNjUpwMgRM8','VfQU2eIHtKI','KiiuIZtylCA'].forEach(id=>{ if(IDX[id]) feat.push(id); });
-  SERIES.slice(0,3).forEach(s=>{ if(s.cover) feat.push(s.cover); });
-
-  const hero = el('section','hero');
-  hero.innerHTML = `<img class="hero-img" id="hero-img" alt=""><div class="hero-body">
+  if(!isStandalone()) app.appendChild(installCard());
+  if(LIVE.length){
+    const s=el('section','section');
+    s.appendChild(sectionHead('بث مباشر','#/live'));
+    const r=el('div','liverail');
+    LIVE.slice(0,6).forEach(c=>{
+      const b=el('button','livecard'); b.type='button';
+      b.innerHTML=`<span class="dot ${c.live?'on':''}"></span><b>${esc(c.name)}</b><span>${c.live?'مباشر الآن':'بث القناة'}</span>`;
+      b.onclick=()=>openLive(c);
+      r.appendChild(b);
+    });
+    s.appendChild(r); app.appendChild(s);
+  }
+  const feat=[];
+  ['zqZ4X_SiccU','U_FESEIBa1Q','QS0TECOFgFE','xNjUpwMgRM8','VfQU2eIHtKI','KiiuIZtylCA'].forEach(id=>{if(IDX[id])feat.push(id);});
+  SERIES.slice(0,4).forEach(s=>{if(s.cover)feat.push(s.cover);});
+  const hero=el('section','hero');
+  hero.innerHTML=`<img class="hero-img" id="hero-img" alt=""><div class="hero-body">
       <div class="hero-tags" id="hero-tags"></div>
       <h1 id="hero-title"></h1><p id="hero-sub"></p>
       <div class="hero-actions"><button class="btn gold" id="hero-play" type="button">
         <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg> شاهد الآن</button>
-        <a class="btn ghost" id="hero-more" href="#/home">تفاصيل</a></div>
-    </div>`;
+        <a class="btn ghost" id="hero-more" href="#/home">تفاصيل</a></div></div>`;
   app.appendChild(hero);
-  const dots = el('div','hero-dots'); app.appendChild(dots);
+  const dots=el('div','hero-dots'); app.appendChild(dots);
   let hi=0;
   function paintHero(){
-    const id = feat[hi % feat.length]; const it = byId(id);
-    const ser = SERIES.find(s=>s.cover===id);
-    $('#hero-img').src = thumb(id,'maxresdefault.jpg');
-    $('#hero-img').onerror = function(){ this.onerror=null; this.src = thumb(id,'hqdefault.jpg'); };
-    $('#hero-title').textContent = ser? ser.name : (it.t||'');
-    $('#hero-tags').innerHTML = ser? `<span class="tag hot">مسلسل</span><span class="tag">${ser.eps.length} حلقة</span><span class="tag">${esc(ser.ch||'')}</span>`
-      : `<span class="tag hot">فيلم</span>${it.d?`<span class="tag">${esc(it.d)}</span>`:''}<span class="tag">${esc(it.ch||'')}</span>`;
-    $('#hero-sub').textContent = ser? (ser.desc||'') : 'مشاهدة كاملة عبر القناة الرسمية على يوتيوب.';
-    $('#hero-play').onclick = ()=> ser? (location.hash='#/series/'+ser.id) : play(id);
-    $('#hero-more').onclick = (e)=>{ if(ser){e.preventDefault(); location.hash='#/series/'+ser.id;} };
-    dots.innerHTML = feat.map((_,i)=>`<i class="${i===hi%feat.length?'on':''}"></i>`).join('');
+    const id=feat[hi%feat.length], it=IDX[id]||{}, ser=SERIES.find(s=>s.cover===id);
+    $('#hero-img').src=thumb(id,'maxresdefault.jpg');
+    $('#hero-img').onerror=function(){this.onerror=null;this.src=thumb(id);};
+    $('#hero-title').textContent=ser?ser.name:(it.t||'');
+    $('#hero-tags').innerHTML=ser?`<span class="tag hot">مسلسل</span><span class="tag">${ser.eps.length} حلقة</span><span class="tag">${esc(ser.ch||'')}</span>`
+      :`<span class="tag hot">فيلم</span>${it.d?`<span class="tag">${esc(it.d)}</span>`:''}<span class="tag">${esc(it.ch||'')}</span>`;
+    $('#hero-sub').textContent=ser?(ser.desc||''):'مشاهدة كاملة عبر القناة الرسمية على يوتيوب.';
+    $('#hero-play').onclick=()=>ser?(location.hash='#/series/'+ser.id):play(id);
+    $('#hero-more').onclick=(e)=>{if(ser){e.preventDefault();location.hash='#/series/'+ser.id;}};
+    dots.innerHTML=feat.map((_,i)=>`<i class="${i===hi%feat.length?'on':''}"></i>`).join('');
   }
-  if(feat.length){ paintHero(); setInterval(()=>{hi++; paintHero();}, 6500); }
-
-  const hist = load(STORE.hist,[]).filter(h=>IDX[h.id]).slice(0,10);
-  if(hist.length){
-    const s = el('section','section');
-    s.appendChild(sectionHead('أكمل المشاهدة'));
-    s.appendChild(rail(hist.map(h=>card(h.id))));
-    app.appendChild(s);
-  }
-  const blocks = [
-    ['أفلام مختارة', (LIB.films||[]).slice(0,12).map(x=>x.id), '#/cat/films'],
-    ['مسلسلات', SERIES.map(s=>seriesCard(s)), '#/cat/series'],
-    ['قصائد ولطميات', (LIB.poems||[]).slice(0,14).map(x=>x.id), '#/cat/poems'],
-    ['أدعية وزيارات', (LIB.duas||[]).slice(0,12).map(x=>x.id), '#/cat/duas'],
-    ['مجالس ومنبر', (LIB.lectures||[]).slice(0,10).map(x=>x.id), '#/cat/lectures']
+  if(feat.length){paintHero(); setInterval(()=>{hi++;paintHero();},6500);}
+  const hist=load(STORE.hist,[]).filter(h=>IDX[h.id]).slice(0,10);
+  if(hist.length){const s=el('section','section'); s.appendChild(sectionHead('أكمل المشاهدة')); s.appendChild(rail(hist.map(h=>card(h.id)))); app.appendChild(s);}
+  const reciters=topReciters(12);
+  const blocks=[
+    ['أفلام مختارة',(LIB.films||[]).slice(0,12).map(x=>x.id),'#/cat/films'],
+    ['مسلسلات',SERIES.map(s=>seriesCard(s)),'#/cat/series'],
+    ['قصائد ولطميات',(LIB.poems||[]).slice(0,14).map(x=>x.id),'#/cat/poems'],
+    ['أدعية وزيارات',(LIB.duas||[]).slice(0,12).map(x=>x.id),'#/cat/duas'],
+    ['قرآن وتلاوات',(LIB.quran||[]).slice(0,10).map(x=>x.id),'#/cat/quran'],
+    ['أذان المراقد',(LIB.adhan||[]).slice(0,10).map(x=>x.id),'#/cat/adhan'],
+    ['مجالس ومنبر',(LIB.lectures||[]).slice(0,10).map(x=>x.id),'#/cat/lectures'],
+    ['بث سابق',(LIB.archive||[]).slice(0,12).map(x=>x.id),'#/cat/archive']
   ];
   blocks.forEach(([title,items,href])=>{
     if(!items.length) return;
-    const s = el('section','section');
-    s.appendChild(sectionHead(title,href));
-    s.appendChild(rail(items.map(x=> typeof x==='string'? card(x): x)));
-    app.appendChild(s);
+    const s=el('section','section'); s.appendChild(sectionHead(title,href));
+    s.appendChild(rail(items.map(x=>typeof x==='string'?card(x):x))); app.appendChild(s);
   });
-  const note = el('div','note');
-  note.innerHTML = `<b>${TOTAL}</b> مادة للعرض، كلها تُشغَّل من القنوات الرسمية على يوتيوب. التطبيق لا يستضيف أي ملف فيديو ولا يخزّنه.`;
+  if(reciters.length){
+    const s=el('section','section'); s.appendChild(sectionHead('رواديد وقنوات','#/index'));
+    const f=el('div','filters');
+    reciters.forEach(r=>{const b=el('button','',esc(r.name)+' · '+r.n); b.type='button'; b.onclick=()=>{location.hash='#/cat/poems?r='+encodeURIComponent(r.name);}; f.appendChild(b);});
+    s.appendChild(f); app.appendChild(s);
+  }
+  app.appendChild(contactBlock());
+  const note=el('div','note');
+  note.innerHTML=`<b>${TOTAL}</b> مادة للعرض، كلها تُشغَّل من القنوات الرسمية على يوتيوب. التطبيق لا يستضيف أي ملف فيديو ولا يخزّنه.`;
   app.appendChild(note);
 }
 
-function viewCat(key){
+function topReciters(n){
+  const c={}; (LIB.poems||[]).forEach(x=>{if(x.ch) c[x.ch]=(c[x.ch]||0)+1;});
+  return Object.keys(c).map(k=>({name:k,n:c[k]})).sort((a,b)=>b.n-a.n).slice(0,n);
+}
+
+function contactBlock(){
+  const d=el('section','contact');
+  d.innerHTML=`<h3>للإعلان والرعاية</h3>
+    <p>مساحة للرعاية والإعلان داخل التطبيق. ابعت طلبك ونراجعه، ولا يُنشر أي شيء قبل الموافقة.</p>
+    <button class="btn gold" id="btn-inquiry" type="button">أرسل طلب إعلان</button>`;
+  setTimeout(()=>{const b=$('#btn-inquiry'); if(b) b.onclick=inquirySheet;},0);
+  return d;
+}
+
+function viewCat(key,params){
   clear();
   if(key==='series'){
-    const head = el('div','page-head');
-    head.innerHTML = `<h1>مسلسلات</h1><p>مسلسلات كاملة مدبلجة عن أهل البيت وسيرتهم</p>`;
-    app.appendChild(head);
-    const g = el('div','grid');
-    SERIES.forEach(s=>{
-      const c = seriesCard(s);
-      c.addEventListener('click',()=>{location.hash='#/series/'+s.id;});
-      g.appendChild(c);
-    });
-    app.appendChild(g);
-    return;
+    app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>مسلسلات</h1><p>${SERIES.length} مسلسل — حلقات كاملة</p>`}));
+    const g=el('div','grid'); SERIES.forEach(s=>g.appendChild(seriesCard(s))); app.appendChild(g); return;
   }
-  const meta = CATS[key] || {title:key,sub:''};
-  const list = (LIB[key]||[]);
-  const head = el('div','page-head');
-  head.innerHTML = `<h1>${esc(meta.title)}</h1><p>${esc(meta.sub)}</p>`;
-  app.appendChild(head);
-
-  const chans = [];
-  list.forEach(x=>{ if(x.ch && chans.indexOf(x.ch)<0) chans.push(x.ch); });
-  let active = 'الكل';
-  if(chans.length>1){
-    const f = el('div','filters');
-    ['الكل'].concat(chans).forEach(c=>{
-      const b = el('button', c===active?'on':'', esc(c));
+  const meta=CATS[key]||{title:key,sub:''};
+  const list=(LIB[key]||[]);
+  app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>${esc(meta.title)}</h1><p>${esc(meta.sub)} · ${list.length} مادة</p>`}));
+  let active='الكل';
+  if(params&&params.r) active=params.r;
+  if(key==='poems'){
+    const counts={}; list.forEach(x=>{if(x.ch)counts[x.ch]=(counts[x.ch]||0)+1;});
+    const names=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
+    const f=el('div','filters');
+    ['الكل'].concat(names).forEach(c=>{
+      const b=el('button',c===active?'on':'',esc(c)+(c==='الكل'?` (${list.length})`:` (${counts[c]})`));
       b.type='button';
-      b.addEventListener('click',()=>{
-        active=c;
-        Array.from(f.children).forEach(x=>x.classList.toggle('on', x.textContent===c));
-        paint();
-      });
+      b.onclick=()=>{active=c; Array.from(f.children).forEach(x=>x.classList.toggle('on',x===b)); paint();};
       f.appendChild(b);
     });
     app.appendChild(f);
+    setTimeout(()=>{const on=f.querySelector('button.on'); if(on) on.scrollIntoView({inline:'center',block:'nearest'});},50);
   }
-  const g = el('div','grid'); app.appendChild(g);
+  const g=el('div','grid'); app.appendChild(g);
+  const more=el('button','btn ghost morebtn','تحميل المزيد'); more.type='button'; more.style.display='none';
+  app.appendChild(more);
+  let shown=0, filtered=[];
   function paint(){
-    g.innerHTML='';
-    list.filter(x=> active==='الكل' || x.ch===active).forEach(x=> g.appendChild(card(x.id)));
+    filtered=list.filter(x=>active==='الكل'||x.ch===active);
+    g.innerHTML=''; shown=0; chunk();
   }
+  function chunk(){
+    const next=filtered.slice(shown,shown+36);
+    next.forEach(x=>g.appendChild(card(x.id)));
+    shown+=next.length;
+    more.style.display=shown<filtered.length?'block':'none';
+  }
+  more.onclick=chunk;
   paint();
 }
 
 function viewSeries(id){
-  const s = SERIES.find(x=>x.id===id);
-  clear();
-  if(!s){ location.hash='#/cat/series'; return; }
-  const hero = el('section','series-hero');
-  hero.innerHTML = `<img src="${thumb(s.cover,'maxresdefault.jpg')}" alt="${esc(s.name)}" onerror="this.src='${thumb(s.cover)}'">
+  const s=SERIES.find(x=>x.id===id); clear();
+  if(!s){location.hash='#/cat/series'; return;}
+  const hero=el('section','series-hero');
+  hero.innerHTML=`<img src="${thumb(s.cover,'maxresdefault.jpg')}" alt="${esc(s.name)}" onerror="this.src='${thumb(s.cover)}'">
     <div class="in"><h1>${esc(s.name)}</h1><p>${esc(s.desc||'')}</p>
     <div class="hero-actions"><button class="btn gold" type="button" id="start-series">
       <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg> ابدأ من الحلقة ${s.eps[0].n}</button>
       <span class="tag">${s.eps.length} حلقة</span><span class="tag">${esc(s.ch||'')}</span></div></div>`;
   app.appendChild(hero);
-  const head = el('div','section-head'); head.style.padding='14px 16px 0';
-  head.innerHTML = '<h2><span></span>الحلقات</h2>';
+  const head=el('div','section-head'); head.style.padding='14px 16px 0'; head.innerHTML='<h2><span></span>الحلقات</h2>';
   app.appendChild(head);
-  const eps = el('div','eps');
-  s.eps.forEach(e=>{
-    const b = el('button','', 'ح '+e.n); b.type='button';
-    b.title = e.t;
-    b.addEventListener('click',()=>play(e.id));
-    eps.appendChild(b);
-  });
+  const eps=el('div','eps');
+  s.eps.forEach(e=>{const b=el('button','','ح '+e.n); b.type='button'; b.title=e.t; b.onclick=()=>play(e.id); eps.appendChild(b);});
   app.appendChild(eps);
-  $('#start-series').addEventListener('click',()=>play(s.eps[0].id));
+  $('#start-series').onclick=()=>play(s.eps[0].id);
+}
+
+function viewLive(){
+  clear();
+  app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>بث مباشر</h1><p>القنوات الرسمية فقط — البث يظهر كما هو من القناة</p>`}));
+  const g=el('div','livegrid');
+  LIVE.forEach(c=>{
+    const d=el('button','livecard big'); d.type='button';
+    d.innerHTML=`<span class="dot ${c.live?'on':''}"></span><b>${esc(c.name)}</b><span>${c.live?'مباشر الآن':'اضغط للبث'}</span>`;
+    d.onclick=()=>openLive(c);
+    g.appendChild(d);
+  });
+  app.appendChild(g);
+  app.appendChild(el('div','note','لو ظهر «لا يوجد بث» فالقناة غير مباشرة في هذه اللحظة. البث يعمل تلقائياً وقت بثّها.'));
+}
+
+function openLive(c){
+  const player=$('#player');
+  player.classList.remove('hide'); document.body.style.overflow='hidden';
+  const fr=$('#player-frame');
+  const cid=c.handle.replace('@','');
+  fr.src=`https://www.youtube-nocookie.com/embed/live_stream?channel=&hl=ar`;
+  fr.src=`https://www.youtube-nocookie.com/embed/live_stream?channel=${encodeURIComponent(cid)}&hl=ar`;
+  $('#player-title').textContent='بث مباشر';
+  $('#player-name').textContent=c.name;
+  $('#player-sub').textContent='بث القناة الرسمية على يوتيوب';
+  $('#btn-yt').href='https://www.youtube.com/'+c.handle+'/live';
+  $('#btn-fav').style.display='none'; $('#btn-next').classList.add('hide');
+  $('#player-eps').innerHTML='';
+  current=null;
+}
+
+function viewIndex(){
+  clear();
+  app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>الفهرس</h1><p>${TOTAL} مادة في ${ORDER.length+1} قسم</p>`}));
+  const list=el('div','more-list');
+  ORDER.forEach(k=>{
+    const a=el('a','',`<div>${esc(CATS[k].title)}<div class="muted">${esc(CATS[k].sub)}</div></div><div class="cnt">${countOf(k)}</div>`);
+    a.href='#/cat/'+k; list.appendChild(a);
+  });
+  const lv=el('a','',`<div>بث مباشر<div class="muted">القنوات الرسمية</div></div><div class="cnt">${LIVE.length}</div>`);
+  lv.href='#/live'; list.appendChild(lv);
+  app.appendChild(list);
+  const rec=topReciters(60);
+  if(rec.length){
+    const s=el('section','section'); s.appendChild(sectionHead('الرواديد','#/cat/poems'));
+    const f=el('div','filters');
+    rec.forEach(r=>{const b=el('button','',esc(r.name)+' · '+r.n); b.type='button'; b.onclick=()=>{location.hash='#/cat/poems?r='+encodeURIComponent(r.name);}; f.appendChild(b);});
+    s.appendChild(f); app.appendChild(s);
+  }
 }
 
 function viewMore(){
   clear();
-  const head = el('div','page-head');
-  head.innerHTML = `<h1>المزيد</h1><p>أقسام ومعلومات</p>`;
-  app.appendChild(head);
-  const list = el('div','more-list');
-  const rows = [
-    ['#/cat/duas','أدعية وزيارات','أدعية كميل، زيارة عاشوراء، الزيارة الجامعة'],
-    ['#/cat/lectures','مجالس ومنبر','محاضرات ومجالس حسينية'],
+  app.appendChild(Object.assign(el('div','page-head'),{innerHTML:'<h1>المزيد</h1><p>أقسام وإعدادات</p>'}));
+  const list=el('div','more-list');
+  const rows=[
+    ['#/index','الفهرس','كل الأقسام وأعدادها'],
+    ['#/live','بث مباشر','القنوات الرسمية'],
+    ['#/cat/adhan','أذان المراقد','الأذان من العتبات'],
+    ['#/cat/debates','مناظرات','حوارات عقدية'],
+    ['#/cat/programs','برامج','برامج قرآنية'],
+    ['#/cat/archive','بث سابق','أرشيف القنوات'],
     ['#/favs','المفضلة','ما حفظته للرجوع إليه'],
     ['#/about','عن التطبيق','المصادر وطريقة العمل']
   ];
-  rows.forEach(([href,t,s])=>{
-    const a = el('a','', `<div>${esc(t)}<div class="muted">${esc(s)}</div></div><div>‹</div>`);
-    a.href = href; list.appendChild(a);
-  });
-  const b1 = el('button','', '<div>مشاركة التطبيق<div class="muted">أرسل الرابط لمن تحب</div></div><div>›</div>');
-  b1.type='button'; b1.addEventListener('click',shareApp); list.appendChild(b1);
-  const b2 = el('button','', '<div>تثبيت على الشاشة الرئيسية<div class="muted">يعمل كتطبيق مستقل</div></div><div>›</div>');
-  b2.type='button'; b2.addEventListener('click',()=>{ if(deferredPrompt) deferredPrompt.prompt(); else alert('من قائمة المتصفح: إضافة إلى الشاشة الرئيسية'); });
-  list.appendChild(b2);
+  rows.forEach(([href,t,s])=>{const a=el('a','',`<div>${esc(t)}<div class="muted">${esc(s)}</div></div><div>‹</div>`); a.href=href; list.appendChild(a);});
+  const theme=el('button','',`<div>المظهر<div class="muted">اختر ثيم التطبيق</div></div><div>‹</div>`);
+  theme.type='button'; theme.onclick=themeSheet; list.appendChild(theme);
+  const b1=el('button','','<div>مشاركة التطبيق<div class="muted">أرسل الرابط لمن تحب</div></div><div>›</div>');
+  b1.type='button'; b1.onclick=shareApp; list.appendChild(b1);
   app.appendChild(list);
+  app.appendChild(contactBlock());
 }
 
 function viewFavs(){
   clear();
-  const head = el('div','page-head');
-  head.innerHTML = `<h1>المفضلة</h1><p>محفوظة على جهازك</p>`;
-  app.appendChild(head);
-  const favs = load(STORE.fav,[]).filter(id=>IDX[id]);
-  if(!favs.length){ app.appendChild(el('div','empty','لا يوجد شيء في المفضلة بعد.<br>افتح أي مادة واضغط «أضف للمفضلة».')); return; }
-  const g = el('div','grid'); favs.forEach(id=>g.appendChild(card(id))); app.appendChild(g);
+  app.appendChild(Object.assign(el('div','page-head'),{innerHTML:'<h1>المفضلة</h1><p>محفوظة على جهازك</p>'}));
+  const favs=load(STORE.fav,[]).filter(id=>IDX[id]);
+  if(!favs.length){app.appendChild(el('div','empty','لا يوجد شيء في المفضلة بعد.<br>افتح أي مادة واضغط «أضف للمفضلة».')); return;}
+  const g=el('div','grid'); favs.forEach(id=>g.appendChild(card(id))); app.appendChild(g);
 }
 
 function viewAbout(){
   clear();
-  const head = el('div','page-head');
-  head.innerHTML = `<h1>عن التطبيق</h1><p>نور العترة — الإصدار 1.0</p>`;
-  app.appendChild(head);
-  const n = el('div','note');
-  n.innerHTML = `تطبيق <b>نور العترة</b> يجمع أفلاماً ومسلسلات وقصائد ولطميات وأدعية وزيارات في مكان واحد.<br><br>
-  <b>المصادر:</b> كل المواد تُعرض من قنواتها الرسمية على يوتيوب (سلام ميديا، نورا دراما، إشراق، قناة كربلاء، العتبة العباسية، والقنوات الرسمية للرواديد). التطبيق لا يستضيف ملفات فيديو ولا يعيد نشرها، والمشاهدة تُحتسب للقناة صاحبة الحق.<br><br>
-  <b>عدد المواد:</b> ${TOTAL} مادة، منها ${SERIES.length} مسلسلات.<br><br>
-  <b>الخصوصية:</b> لا حسابات ولا تسجيل. المفضلة وسجل المشاهدة محفوظان على جهازك فقط.`;
+  app.appendChild(Object.assign(el('div','page-head'),{innerHTML:'<h1>عن التطبيق</h1><p>نور العترة — الإصدار 1.1</p>'}));
+  const n=el('div','note');
+  n.innerHTML=`تطبيق <b>نور العترة</b> يجمع أفلاماً ومسلسلات وقصائد ولطميات وأدعية وزيارات وبثاً مباشراً في مكان واحد.<br><br>
+  <b>المصادر:</b> كل المواد تُعرض من قنواتها الرسمية على يوتيوب. التطبيق لا يستضيف ملفات فيديو ولا يعيد نشرها.<br><br>
+  <b>عدد المواد:</b> ${TOTAL} مادة، منها ${SERIES.length} مسلسل و${LIVE.length} قناة بث.<br><br>
+  <b>الخصوصية:</b> لا حسابات ولا تسجيل. المفضلة وسجل المشاهدة محفوظان على جهازك فقط.<br><br>
+  <b>مع تحيات دكتور نون.</b>`;
   app.appendChild(n);
+  app.appendChild(contactBlock());
 }
 
 /* ---------- search ---------- */
-const sheet = $('#search-sheet'), sInput = $('#search-input'), sRes = $('#search-results');
-function norm(s){ return String(s||'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[ًٌٍَُِّْـ]/g,'').toLowerCase(); }
+const sheet=$('#search-sheet'), sInput=$('#search-input'), sRes=$('#search-results');
+function norm(s){return String(s||'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[ًٌٍَُِّْـ]/g,'').toLowerCase();}
 function doSearch(q){
   sRes.innerHTML='';
-  const nq = norm(q).trim();
-  if(!nq) return;
-  const hits = Object.keys(IDX).filter(id=>{ const it=IDX[id]; return norm(it.t).includes(nq) || norm(it.ch).includes(nq); }).slice(0,60);
-  if(!hits.length){ sRes.appendChild(el('div','empty','لا نتائج. جرّب كلمة أخرى.')); return; }
+  const nq=norm(q).trim(); if(!nq) return;
+  const hits=Object.keys(IDX).filter(id=>{const it=IDX[id]; return norm(it.t).includes(nq)||norm(it.ch).includes(nq);}).slice(0,60);
+  if(!hits.length){sRes.appendChild(el('div','empty','لا نتائج. جرّب كلمة أخرى.')); return;}
   hits.forEach(id=>sRes.appendChild(card(id)));
 }
-sInput.addEventListener('input', e=>doSearch(e.target.value));
-$('#btn-search').addEventListener('click',()=>{ sheet.classList.remove('hide'); setTimeout(()=>sInput.focus(),80); });
-$('#btn-search-close').addEventListener('click',()=>{ sheet.classList.add('hide'); sInput.value=''; sRes.innerHTML=''; });
+sInput.addEventListener('input',e=>doSearch(e.target.value));
+$('#btn-search').addEventListener('click',()=>{sheet.classList.remove('hide'); setTimeout(()=>sInput.focus(),80);});
+$('#btn-search-close').addEventListener('click',()=>{sheet.classList.add('hide'); sInput.value=''; sRes.innerHTML='';});
 
 /* ---------- player ---------- */
-const player = $('#player'), frame = $('#player-frame');
-let current = null;
+const player=$('#player'), frame=$('#player-frame');
+let current=null;
 function play(id){
-  const it = IDX[id]; if(!it) return;
-  current = id;
-  sheet.classList.add('hide');
-  player.classList.remove('hide');
-  document.body.style.overflow='hidden';
-  frame.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1&hl=ar&cc_lang_pref=ar`;
-  $('#player-title').textContent = it.ch||'';
-  $('#player-name').textContent = it.t;
-  $('#player-sub').textContent = (it.d? it.d+' · ':'') + (it.ch||'');
-  $('#btn-yt').href = 'https://www.youtube.com/watch?v='+id;
-  const favs = load(STORE.fav,[]);
-  $('#btn-fav').textContent = favs.indexOf(id)>=0? '★ في المفضلة' : 'أضف للمفضلة';
-  const s = it.seriesId? SERIES.find(x=>x.id===it.seriesId) : null;
-  const nextBtn = $('#btn-next'), strip = $('#player-eps');
+  const it=IDX[id]; if(!it) return;
+  current=id; sheet.classList.add('hide');
+  player.classList.remove('hide'); document.body.style.overflow='hidden';
+  $('#btn-fav').style.display='';
+  frame.src=`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1&hl=ar&cc_lang_pref=ar`;
+  $('#player-title').textContent=it.ch||'';
+  $('#player-name').textContent=it.t;
+  $('#player-sub').textContent=(it.d?it.d+' · ':'')+(it.ch||'');
+  $('#btn-yt').href='https://www.youtube.com/watch?v='+id;
+  const favs=load(STORE.fav,[]);
+  $('#btn-fav').textContent=favs.indexOf(id)>=0?'★ في المفضلة':'أضف للمفضلة';
+  const s=it.seriesId?SERIES.find(x=>x.id===it.seriesId):null;
+  const nextBtn=$('#btn-next'), strip=$('#player-eps');
   strip.innerHTML='';
   if(s){
-    const i = s.eps.findIndex(e=>e.id===id);
-    const nx = s.eps[i+1];
-    if(nx){ nextBtn.classList.remove('hide'); nextBtn.textContent = 'الحلقة التالية · ح '+nx.n; nextBtn.onclick=()=>play(nx.id); }
+    const i=s.eps.findIndex(e=>e.id===id), nx=s.eps[i+1];
+    if(nx){nextBtn.classList.remove('hide'); nextBtn.textContent='الحلقة التالية · ح '+nx.n; nextBtn.onclick=()=>play(nx.id);}
     else nextBtn.classList.add('hide');
-    s.eps.forEach(e=>{
-      const b = el('button', e.id===id?'on':'', 'ح '+e.n); b.type='button';
-      b.addEventListener('click',()=>play(e.id)); strip.appendChild(b);
-    });
-    setTimeout(()=>{ const on=strip.querySelector('button.on'); if(on) on.scrollIntoView({inline:'center',block:'nearest'}); },100);
+    s.eps.forEach(e=>{const b=el('button',e.id===id?'on':'','ح '+e.n); b.type='button'; b.onclick=()=>play(e.id); strip.appendChild(b);});
+    setTimeout(()=>{const on=strip.querySelector('button.on'); if(on) on.scrollIntoView({inline:'center',block:'nearest'});},100);
   } else nextBtn.classList.add('hide');
-  const hist = load(STORE.hist,[]).filter(h=>h.id!==id);
-  hist.unshift({id:id,ts:Date.now()});
-  save(STORE.hist, hist.slice(0,40));
+  const hist=load(STORE.hist,[]).filter(h=>h.id!==id);
+  hist.unshift({id:id,ts:Date.now()}); save(STORE.hist,hist.slice(0,40));
 }
 $('#btn-player-close').addEventListener('click',closePlayer);
 function closePlayer(){
@@ -300,51 +367,138 @@ function closePlayer(){
 }
 $('#btn-fav').addEventListener('click',()=>{
   if(!current) return;
-  let favs = load(STORE.fav,[]);
-  if(favs.indexOf(current)>=0){ favs = favs.filter(x=>x!==current); $('#btn-fav').textContent='أضف للمفضلة'; }
-  else { favs.unshift(current); $('#btn-fav').textContent='★ في المفضلة'; }
+  let favs=load(STORE.fav,[]);
+  if(favs.indexOf(current)>=0){favs=favs.filter(x=>x!==current); $('#btn-fav').textContent='أضف للمفضلة';}
+  else {favs.unshift(current); $('#btn-fav').textContent='★ في المفضلة';}
   save(STORE.fav,favs);
 });
 $('#btn-player-share').addEventListener('click',()=>{
   if(!current) return;
-  const it = IDX[current];
-  const data = {title:it.t, text:it.t+' — نور العترة', url:'https://www.youtube.com/watch?v='+current};
-  if(navigator.share) navigator.share(data).catch(()=>{});
-  else window.open(data.url,'_blank');
+  const it=IDX[current];
+  const data={title:it.t,text:it.t+' — نور العترة',url:'https://www.youtube.com/watch?v='+current};
+  if(navigator.share) navigator.share(data).catch(()=>{}); else window.open(data.url,'_blank');
 });
 function shareApp(){
-  const data={title:'نور العترة', text:'أفلام ومسلسلات وقصائد ولطميات — تطبيق نور العترة', url:location.href.split('#')[0]};
-  if(navigator.share) navigator.share(data).catch(()=>{});
-  else window.prompt('انسخ الرابط:', data.url);
+  const data={title:'نور العترة',text:'أفلام ومسلسلات وقصائد ولطميات — تطبيق نور العترة',url:location.href.split('#')[0]};
+  if(navigator.share) navigator.share(data).catch(()=>{}); else window.prompt('انسخ الرابط:',data.url);
+}
+
+/* ---------- inquiry form ---------- */
+function inquirySheet(){
+  const old=$('#inq-sheet'); if(old) old.remove();
+  const s=el('div','sheet install-sheet'); s.id='inq-sheet';
+  s.innerHTML=`<div class="sheet-head"><b>طلب إعلان أو رعاية</b>
+      <button class="icon-btn" id="inq-close" type="button" aria-label="إغلاق">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button></div>
+    <div class="install-body">
+      <label class="fld"><span>الاسم أو اسم الجهة</span><input id="inq-name" type="text" placeholder="مثال: مؤسسة ..."></label>
+      <label class="fld"><span>رقم للتواصل (اختياري)</span><input id="inq-phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></label>
+      <label class="fld"><span>نوع الطلب</span>
+        <select id="inq-type"><option>إعلان داخل التطبيق</option><option>رعاية قسم</option><option>إعلان صوتي/مرئي</option><option>اقتراح أو ملاحظة</option></select>
+      </label>
+      <label class="fld"><span>تفاصيل الطلب</span><textarea id="inq-msg" rows="3" placeholder="اكتب التفاصيل باختصار"></textarea></label>
+      <button class="btn gold wide" id="inq-send" type="button">إرسال الطلب</button>
+      <p class="muted small">الطلب بيتبعت على واتساب إدارة التطبيق فقط. مفيش حاجة بتتنشر على الموقع، والبيانات مش بتتخزن على التطبيق. متبعتش بيانات حساسة.</p>
+    </div>`;
+  document.body.appendChild(s);
+  s.querySelector('#inq-close').onclick=()=>s.remove();
+  s.addEventListener('click',e=>{if(e.target===s) s.remove();});
+  s.querySelector('#inq-send').onclick=()=>{
+    const name=(s.querySelector('#inq-name').value||'').trim();
+    const phone=(s.querySelector('#inq-phone').value||'').trim();
+    const type=s.querySelector('#inq-type').value;
+    const msg=(s.querySelector('#inq-msg').value||'').trim();
+    if(!name||!msg){ alert('اكتب الاسم وتفاصيل الطلب.'); return; }
+    const text=`طلب من تطبيق نور العترة\nالاسم/الجهة: ${name}\nرقم التواصل: ${phone||'-'}\nنوع الطلب: ${type}\nالتفاصيل: ${msg}`;
+    window.open('https://wa.me/'+CONTACT_WA+'?text='+encodeURIComponent(text),'_blank');
+    s.remove();
+  };
+}
+
+/* ---------- themes ---------- */
+const THEMES=[['gold','ذهبي داكن'],['night','ليلي أزرق'],['emerald','أخضر عتبات'],['light','نهاري فاتح']];
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  save(STORE.theme,t);
+}
+function themeSheet(){
+  const old=$('#th-sheet'); if(old) old.remove();
+  const s=el('div','sheet install-sheet'); s.id='th-sheet';
+  s.innerHTML=`<div class="sheet-head"><b>المظهر</b>
+    <button class="icon-btn" id="th-close" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+    <div class="install-body theme-grid">${THEMES.map(([k,n])=>`<button class="theme-pick ${document.documentElement.getAttribute('data-theme')===k?'on':''}" data-t="${k}" type="button"><span class="sw sw-${k}"></span>${n}</button>`).join('')}</div>`;
+  document.body.appendChild(s);
+  s.querySelector('#th-close').onclick=()=>s.remove();
+  s.addEventListener('click',e=>{if(e.target===s)s.remove();});
+  s.querySelectorAll('.theme-pick').forEach(b=>b.onclick=()=>{applyTheme(b.dataset.t); s.remove();});
 }
 
 /* ---------- router ---------- */
 function route(){
-  const h = location.hash || '#/home';
-  const parts = h.replace('#/','').split('/');
+  const h=location.hash||'#/home';
+  const raw=h.replace('#/','');
+  const [path,qs]=raw.split('?');
+  const parts=path.split('/');
+  const params={}; (qs||'').split('&').forEach(p=>{const [k,v]=p.split('='); if(k)params[k]=decodeURIComponent(v||'');});
   document.querySelectorAll('.tabbar a').forEach(a=>a.classList.remove('active'));
-  const tabFor = {home:'home',films:'films',series:'series',poems:'poems'}[parts[0]] || (parts[0]==='cat'? parts[1] : (parts[0]==='series'?'series':'more'));
-  const t = document.querySelector('.tabbar a[data-tab="'+tabFor+'"]');
+  const tabFor={home:'home',films:'films',series:'series',poems:'poems',live:'live'}[parts[0]]||(parts[0]==='cat'?parts[1]:'more');
+  const t=document.querySelector('.tabbar a[data-tab="'+tabFor+'"]');
   if(t) t.classList.add('active');
   window.scrollTo(0,0);
   if(parts[0]==='home'||!parts[0]) return viewHome();
-  if(parts[0]==='cat') return viewCat(parts[1]||'films');
+  if(parts[0]==='cat') return viewCat(parts[1]||'films',params);
   if(parts[0]==='series') return viewSeries(parts[1]);
+  if(parts[0]==='live') return viewLive();
+  if(parts[0]==='index') return viewIndex();
   if(parts[0]==='favs') return viewFavs();
   if(parts[0]==='about') return viewAbout();
   return viewMore();
 }
 window.addEventListener('hashchange',route);
 
-/* ---------- pwa ---------- */
+/* ---------- pwa / install ---------- */
+const APK_URL='NourAlItra-1.0.apk';
+const isStandalone=()=>(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAndroid=()=>/Android/i.test(navigator.userAgent);
 let deferredPrompt=null;
-window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); deferredPrompt=e; $('#btn-install').classList.remove('hide'); });
-$('#btn-install').addEventListener('click',()=>{ if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt=null; $('#btn-install').classList.add('hide'); }});
-if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault(); deferredPrompt=e;});
+window.addEventListener('appinstalled',()=>{const ib=$('#installbar'); if(ib) ib.remove();});
+function installSheet(){
+  const old=$('#install-sheet'); if(old) old.remove();
+  const s=el('div','sheet install-sheet'); s.id='install-sheet';
+  let body='';
+  if(isIOS()){
+    body=`<ol class="steps"><li>افتح التطبيق في متصفح <b>سفاري</b>.</li><li>اضغط زر المشاركة <b>⤴</b>.</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.</li></ol>`;
+  } else if(isAndroid()){
+    body=`<ol class="steps"><li>من كروم: قائمة <b>⋮</b> ثم <b>«تثبيت التطبيق»</b>.</li><li>أو نزّل ملف التثبيت مباشرة.</li></ol>
+      <a class="btn gold wide" href="${APK_URL}" download>تحميل ملف APK (أندرويد)</a>
+      <p class="muted small">أندرويد هيسأل: «تسمح بتثبيت التطبيقات من المتصفح؟» — اختار سماح.</p>`;
+  } else {
+    body=`<ol class="steps"><li>من كروم أو إيدج: أيقونة <b>التثبيت</b> في شريط العنوان.</li><li>أو نزّل ملف APK للأندرويد.</li></ol>
+      <a class="btn gold wide" href="${APK_URL}" download>تحميل ملف APK (أندرويد)</a>`;
+  }
+  s.innerHTML=`<div class="sheet-head"><b>تثبيت نور العترة</b>
+      <button class="icon-btn" id="install-close" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+    <div class="install-body">${body}</div>`;
+  document.body.appendChild(s);
+  s.querySelector('#install-close').onclick=()=>s.remove();
+  s.addEventListener('click',e=>{if(e.target===s)s.remove();});
+}
+function doInstall(){
+  if(deferredPrompt){const p=deferredPrompt; deferredPrompt=null; p.prompt(); if(p.userChoice)p.userChoice.catch(()=>{}); return;}
+  installSheet();
+}
+const topInstall=$('#btn-install');
+if(topInstall){topInstall.classList.remove('hide'); topInstall.addEventListener('click',doInstall);}
+if(isStandalone()&&topInstall) topInstall.classList.add('hide');
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 
 /* ---------- boot ---------- */
+applyTheme(load(STORE.theme,'gold'));
 const sp=$('#splash');
-if(sp && /nosplash/.test(location.search)){ sp.classList.add('gone'); sp.style.display='none'; }
-setTimeout(()=>{ if(sp) sp.classList.add('gone'); }, 1500);
+if(sp&&/nosplash/.test(location.search)){sp.classList.add('gone'); sp.style.display='none';}
+setTimeout(()=>{if(sp) sp.classList.add('gone');},1500);
 route();
 })();
