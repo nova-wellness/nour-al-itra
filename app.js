@@ -12,9 +12,10 @@ const CATS = {
   programs:{title:'برامج', sub:'برامج قرآنية ودينية'},
   debates:{title:'مناظرات', sub:'مناظرات وحوارات عقدية'},
   adhan:{title:'أذان المراقد', sub:'الأذان من العتبات المقدسة'},
-  archive:{title:'بث سابق', sub:'أرشيف البث المباشر للقنوات الرسمية'}
+  archive:{title:'بث سابق', sub:'أرشيف البث المباشر للقنوات الرسمية'},
+  iran:{title:'رواديد إيران', sub:'لطميات ومدائح من أشهر مداحي إيران — من قنواتهم الرسمية'}
 };
-const ORDER=['films','series','poems','duas','quran','lectures','programs','debates','adhan','archive'];
+const ORDER=['films','series','poems','iran','duas','quran','lectures','programs','debates','adhan','archive'];
 const STORE={fav:'ni_favs',hist:'ni_hist',theme:'ni_theme'};
 
 const $=(s,r)=>(r||document).querySelector(s);
@@ -182,19 +183,19 @@ function viewCat(key,params){
   app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>${esc(meta.title)}</h1><p>${esc(meta.sub)} · ${list.length} مادة</p>`}));
   let active='الكل';
   if(params&&params.r) active=params.r;
-  if(key==='poems'){
+  if(key==='poems'||key==='iran'){
     const counts={}; list.forEach(x=>{if(x.ch)counts[x.ch]=(counts[x.ch]||0)+1;});
     const names=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
-    const FEAT=['زيد بقر الشام','وطن النجفي','محمد باقر الخاقاني','باسم الكربلائي','سيد سلام الحسيني','حيدر البياتي','نزار القطري','مرتضى الحميداوي'];
+    const FEAT=key==='iran'?['ميثم مطيعي (میثم مطیعی)','محمود کريمي (محمود کریمی)','مهدي رسولي (مهدی رسولی)','عبدالرضا هلالي (عبدالرضا هلالی)','حسين سيب سرخي (حسین سیب سرخی)','علي فاني (علی فانی)','محمدحسين پويانفر (محمدحسین پویانفر)','محمدرضا طاهري (محمدرضا طاهری)']:['زيد بقر الشام','وطن النجفي','محمد باقر الخاقاني','باسم الكربلائي','سيد سلام الحسيني','حيدر البياتي','نزار القطري','مرتضى الحميداوي'];
     const fr=el('div','featrow');
     FEAT.forEach(n=>{
       if(!counts[n]) return;
       const b=el('button','featcard'); b.type='button';
-      b.innerHTML=`<span class="dot"></span><b>${esc(n)}</b><span>${counts[n]} قصيدة</span>`;
-      b.onclick=()=>{active=n; location.hash='#/cat/poems?r='+encodeURIComponent(n);};
+      b.innerHTML=`<span class="dot"></span><b>${esc(n)}</b><span>${counts[n]} ${key==='iran'?'مادة':'قصيدة'}</span>`;
+      b.onclick=()=>{active=n; location.hash='#/cat/'+key+'?r='+encodeURIComponent(n);};
       fr.appendChild(b);
     });
-    if(fr.children.length){ app.appendChild(Object.assign(el('div','section-head'),{style:'padding:10px 16px 0',innerHTML:'<h2><span></span>رواديد مميزون</h2>'})); app.appendChild(fr); }
+    if(fr.children.length){ app.appendChild(Object.assign(el('div','section-head'),{style:'padding:10px 16px 0',innerHTML:'<h2><span></span>'+(key==='iran'?'أشهر مداحي إيران':'رواديد مميزون')+'</h2>'})); app.appendChild(fr); }
     const f=el('div','filters');
     ['الكل'].concat(names).forEach(c=>{
       const b=el('button',c===active?'on':'',esc(c)+(c==='الكل'?` (${list.length})`:` (${counts[c]})`));
