@@ -272,7 +272,11 @@ function viewCat(key,params){
       sp.querySelector('.play').onclick=()=>play(s0.id);
       app.appendChild(sp);
     }
-    const g=el('div','pgrid'); kl.forEach(x=>g.appendChild(posterEl(x.id,x.t,'كرتون',x.d||'',()=>play(x.id)))); app.appendChild(g);
+    const g=el('div','pgrid'); app.appendChild(g);
+    const more=el('button','btn ghost morebtn','عرض المزيد'); more.type='button'; app.appendChild(more);
+    let shown=0;
+    function chunk(){ const next=kl.slice(shown,shown+24); next.forEach(x=>g.appendChild(posterEl(x.id,x.t,'كرتون',x.d||'',()=>play(x.id)))); shown+=next.length; more.style.display=shown<kl.length?'block':'none'; }
+    more.onclick=chunk; chunk();
     return;
   }
   if(key==='najaf'){
