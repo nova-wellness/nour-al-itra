@@ -109,13 +109,7 @@ function posterSeries(s){ return posterEl(s.cover||(s.eps[0]&&s.eps[0].id), s.na
 function scholarCard(sch){
   const list=LIB[sch.key]||[];
   const cover=list[0]?list[0].id:'';
-  const a=el('div','poster');
-  a.innerHTML=`<img loading="lazy" alt="" src="${thumb(cover,'maxresdefault.jpg')}"><div class="pv"></div>
-    <span class="pb ser">عالم</span><span class="pm">${list.length} مادة</span>
-    <div class="pt">${esc(sch.name)}</div>`;
-  const img=a.querySelector('img'); img.onerror=function(){this.onerror=null;this.src=thumb(cover);};
-  a.onclick=()=>{location.hash='#/scholar/'+sch.key;};
-  return a;
+  return posterEl(cover, sch.name, 'عالم', list.length+' مادة', ()=>{location.hash='#/scholar/'+sch.key;});
 }
 function viewScholar(key){
   const sch=SCHOLARS.find(x=>x.key===key); clear();
@@ -356,13 +350,7 @@ function viewCat(key,params){
 function reciterCard(r){
   const list=(LIB.poems||[]).filter(x=>x.ch===r.name);
   const cover=list[0]?list[0].id:'';
-  const a=el('div','poster');
-  a.innerHTML=`<img loading="lazy" alt="" src="${thumb(cover,'maxresdefault.jpg')}"><div class="pv"></div>
-    <span class="pb">رادود</span><span class="pm">${r.n} مادة</span>
-    <div class="pt">${esc(r.name)}</div>`;
-  const img=a.querySelector('img'); img.onerror=function(){this.onerror=null;this.src=thumb(cover);};
-  a.onclick=()=>{location.hash='#/reciter/'+r.k;};
-  return a;
+  return posterEl(cover, r.name, 'رادود', r.n+' مادة', ()=>{location.hash='#/reciter/'+r.k;});
 }
 function viewReciter(k){
   const r=RECITERS.find(x=>x.k===k); clear();
