@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>نور العترة — أفلام ومسلسلات وقصائد</title>
+<meta name="description" content="نور العترة: أفلام ومسلسلات وقصائد ولطميات وأدعية وزيارات من القنوات الرسمية.">
+<meta name="theme-color" content="#08090C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="نور العترة">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<div id="splash" class="splash">
+  <div class="splash-mark">
+    <svg viewBox="0 0 100 100" aria-hidden="true">
+      <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#F7D98B"/><stop offset="1" stop-color="#C8912B"/></linearGradient></defs>
+      <path d="M50 4l9.5 15.5L76 14l-3.5 18L91 41l-13 12 5 18-19-4-14 17-14-17-19 4 5-18L9 41l18.5-9L24 14l16.5 5.5z" fill="none" stroke="url(#g1)" stroke-width="2.2" stroke-linejoin="round" opacity=".9"/>
+      <path d="M50 30c7 6 11 12 11 19a11 11 0 1 1-22 0c0-7 4-13 11-19z" fill="url(#g1)"/>
+    </svg>
+  </div>
+  <h1>نور العترة</h1>
+  <p>أفلام · مسلسلات · قصائد · أدعية</p>
+  <div class="splash-bar"><i></i></div>
+</div>
+
+<header class="topbar">
+  <a class="brand" href="#/home">
+    <span class="brand-mark">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M50 8l8.6 14L74 18l-3 16.5L88 43l-11.7 10.8L80 70l-17-3.6L50 81l-13-14.6L20 70l3.7-16.2L12 43l17-8.5L26 18l15.4 4z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" opacity=".85"/>
+        <path d="M50 32c6 5 9.5 10 9.5 16a9.5 9.5 0 1 1-19 0c0-6 3.5-11 9.5-16z" fill="currentColor"/>
+      </svg>
+    </span>
+    <span class="brand-txt">نور العترة<small>TV</small></span>
+  </a>
+  <div class="top-actions">
+    <button id="btn-install" class="chip hide" type="button">تثبيت</button>
+    <button class="icon-btn" id="btn-search" type="button" aria-label="بحث">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<nav class="tabbar">
+  <a href="#/home" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>الرئيسية</span></a>
+  <a href="#/cat/films" data-tab="films"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg><span>أفلام</span></a>
+  <a href="#/cat/series" data-tab="series"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 7l2-3M16 7l-2-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>مسلسلات</span></a>
+  <a href="#/cat/poems" data-tab="poems"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7" cy="18" r="2.4" fill="currentColor"/><circle cx="17" cy="16" r="2.4" fill="currentColor"/></svg><span>قصائد</span></a>
+  <a href="#/more" data-tab="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg><span>المزيد</span></a>
+</nav>
+
+<div id="search-sheet" class="sheet hide">
+  <div class="sheet-head">
+    <input id="search-input" type="search" placeholder="ابحث عن فيلم أو مسلسل أو قصيدة أو رادود…" autocomplete="off">
+    <button class="icon-btn" id="btn-search-close" type="button" aria-label="إغلاق">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div id="search-results" class="grid"></div>
+</div>
+
+<div id="player" class="player hide">
+  <div class="player-bar">
+    <button class="icon-btn" id="btn-player-close" type="button" aria-label="إغلاق">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="player-title" id="player-title"></div>
+    <button class="icon-btn" id="btn-player-share" type="button" aria-label="مشاركة">
+      <svg viewBox="0 0 24 24"><path d="M12 16V4M8 8l4-4 4 4M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+  <div class="player-frame"><iframe id="player-frame" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="مشغل"></iframe></div>
+  <div class="player-meta">
+    <h2 id="player-name"></h2>
+    <p id="player-sub"></p>
+    <div class="player-actions">
+      <button id="btn-fav" class="btn ghost" type="button">أضف للمفضلة</button>
+      <a id="btn-yt" class="btn ghost" href="#" target="_blank" rel="noopener">فتح في يوتيوب</a>
+      <button id="btn-next" class="btn gold hide" type="button">الحلقة التالية</button>
+    </div>
+  </div>
+  <div id="player-eps" class="eps-strip"></div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
