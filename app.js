@@ -106,6 +106,37 @@ function posterEl(id,title,badge,dur,onClick){
 }
 function posterFilm(it){ return posterEl(it.id, it.t, 'فيلم', it.d||'', ()=>play(it.id)); }
 function posterTalk(it){ return posterEl(it.id, it.t, 'محاضرة', it.d||'', ()=>play(it.id)); }
+function pickHero(list,prefer){
+  const dsec2=x=>{const p=(x.d||'0:00').split(':').map(Number);return p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+(p[1]||0);};
+  const pool=prefer?list.filter(x=>prefer.test(x.t||'')):[];
+  const src=pool.length?pool:list;
+  return src.slice().sort((a,b)=>dsec2(b)-dsec2(a))[0];
+}
+function spotlightEl(item,opts){
+  opts=opts||{};
+  const sp=el('section','spot');
+  const id=item.id||'';
+  const title=item.t||item.name||'';
+  const tags=(opts.tags||[]).filter(Boolean).map(t=>typeof t==='string'
+    ? `<span class="tag">${esc(t)}</span>`
+    : `<span class="tag${t.cls?' '+t.cls:''}">${esc(t.t)}</span>`).join('');
+  sp.innerHTML=`<div class="pfall">${esc(title.trim().charAt(0))}</div>
+    <img alt="" src="${thumb(id,'mqdefault.jpg')}"><div class="sv"></div>
+    <div class="sb"><div class="sk">${esc(opts.kick||'')}</div><h2>${esc(title)}</h2>
+    <div class="tags">${tags}</div><button class="play" type="button">شاهد الآن</button></div>`;
+  const img=sp.querySelector('img');
+  const chain=['hqdefault','mqdefault']; let ci=0;
+  img.onerror=function(){
+    ci++;
+    if(ci<chain.length){ this.src=thumb(id,chain[ci]); return; }
+    this.style.display='none';
+  };
+  const hi=new Image();
+  hi.onload=function(){ if(hi.naturalWidth>=480 && img.style.display!=='none'){ img.src=hi.src; } };
+  hi.src=thumb(id,'maxresdefault.jpg');
+  sp.querySelector('.play').onclick=()=>play(id);
+  return sp;
+}
 function posterSeries(s){ return posterEl(s.cover||(s.eps[0]&&s.eps[0].id), s.name, 'مسلسل', s.eps.length+' حلقة', ()=>{location.hash='#/series/'+s.id;}); }
 function scholarCard(sch){
   const list=LIB[sch.key]||[];
@@ -118,14 +149,8 @@ function viewScholar(key){
   const list=LIB[key]||[];
   app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>${esc(sch.name)}</h1><p>${esc(sch.sub||'')} · ${list.length} مادة · الأحدث أولاً</p>`}));
   if(list[0]){
-    const s0=list[0], sp=el('section','spot');
-    sp.innerHTML=`<img alt="" src="${thumb(s0.id,'maxresdefault.jpg')}"><div class="sv"></div>
-      <div class="sb"><div class="sk">أحدث مادة</div><h2>${esc(s0.t)}</h2>
-      <div class="tags">${s0.d?`<span class="tag">${esc(s0.d)}</span>`:''}<span class="tag">${esc(sch.ch||'')}</span></div>
-      <button class="play" type="button">شاهد الآن</button></div>`;
-    const si=sp.querySelector('img'); si.onerror=function(){this.onerror=null;this.src=thumb(s0.id);};
-    sp.querySelector('.play').onclick=()=>play(s0.id);
-    app.appendChild(sp);
+    const s0=list[0];
+    app.appendChild(spotlightEl(s0,{kick:'أحدث مادة',tags:[s0.d,s0.ch||sch.ch]}));
   }
   const g=el('div','pgrid'); list.forEach(x=>g.appendChild(posterTalk(x))); app.appendChild(g);
 }
@@ -262,15 +287,9 @@ function viewCat(key,params){
   if(key==='kids'){
     const kl=(LIB.kids||[]);
     app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>أطفال وقصص</h1><p>${kl.length} مادة — قصص أهل البيت بالكرتون</p>`}));
-    if(kl[0]){
-      const s0=kl.slice().sort((x,y)=>dsec(y.d)-dsec(x.d))[0], sp=el('section','spot');
-      sp.innerHTML=`<img alt="" src="${thumb(s0.id,'mqdefault.jpg')}"><div class="sv"></div>
-        <div class="sb"><div class="sk">للأطفال</div><h2>${esc(s0.t)}</h2>
-        <div class="tags">${s0.d?`<span class="tag">${esc(s0.d)}</span>`:''}<span class="tag">${esc(s0.ch||'')}</span></div>
-        <button class="play" type="button">شاهد الآن</button></div>`;
-      const si=sp.querySelector('img'); si.onerror=function(){this.onerror=null;this.src=thumb(s0.id);};
-      sp.querySelector('.play').onclick=()=>play(s0.id);
-      app.appendChild(sp);
+    if(kl.length){
+      const h0=pickHero(kl,/فلم|فيلم|كارتون/);
+      app.appendChild(spotlightEl(h0,{kick:'كرتون أهل البيت',tags:[h0.d,h0.ch]}));
     }
     const g=el('div','pgrid'); app.appendChild(g);
     const more=el('button','btn ghost morebtn','عرض المزيد'); more.type='button'; app.appendChild(more);
@@ -282,15 +301,9 @@ function viewCat(key,params){
   if(key==='najaf'){
     const nl=(LIB.najaf||[]);
     app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>محرم في النجف</h1><p>${nl.length} مادة — مواكب وتغطيات ومجالس من النجف الأشرف</p>`}));
-    if(nl[0]){
-      const s0=nl.slice().sort((x,y)=>dsec(y.d)-dsec(x.d))[0], sp=el('section','spot');
-      sp.innerHTML=`<img alt="" src="${thumb(s0.id,'maxresdefault.jpg')}"><div class="sv"></div>
-        <div class="sb"><div class="sk">من النجف الأشرف</div><h2>${esc(s0.t)}</h2>
-        <div class="tags">${s0.d?`<span class="tag">${esc(s0.d)}</span>`:''}<span class="tag">${esc(s0.ch||'')}</span></div>
-        <button class="play" type="button">شاهد الآن</button></div>`;
-      const si=sp.querySelector('img'); si.onerror=function(){this.onerror=null;this.src=thumb(s0.id);};
-      sp.querySelector('.play').onclick=()=>play(s0.id);
-      app.appendChild(sp);
+    if(nl.length){
+      const h0=pickHero(nl);
+      app.appendChild(spotlightEl(h0,{kick:'من النجف الأشرف',tags:[h0.d,h0.ch]}));
     }
     const groups=['عاشوراء','الأربعين','مواكب وتعازي','شهر محرم','مجالس وتغطيات'];
     groups.forEach(g=>{
@@ -314,15 +327,9 @@ function viewCat(key,params){
   if(key==='films'){
     const fl=(LIB.films||[]);
     app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>أفلام</h1><p>${fl.length} فيلم — مشاهدة كاملة من القنوات الرسمية</p>`}));
-    if(fl[0]){
-      const f0=fl[0], sp=el('section','spot');
-      sp.innerHTML=`<img alt="" src="${thumb(f0.id,'maxresdefault.jpg')}"><div class="sv"></div>
-        <div class="sb"><div class="sk">الفيلم المختار</div><h2>${esc(f0.t)}</h2>
-        <div class="tags"><span class="tag hot">فيلم</span>${f0.d?`<span class="tag">${esc(f0.d)}</span>`:''}<span class="tag">${esc(f0.ch||'')}</span></div>
-        <button class="play" type="button">شاهد الآن</button></div>`;
-      const si=sp.querySelector('img'); si.onerror=function(){this.onerror=null;this.src=thumb(f0.id);};
-      sp.querySelector('.play').onclick=()=>play(f0.id);
-      app.appendChild(sp);
+    if(fl.length){
+      const f0=fl[0];
+      app.appendChild(spotlightEl(f0,{kick:'الفيلم المختار',tags:[{t:'فيلم',cls:'hot'},f0.d,f0.ch]}));
     }
     const g=el('div','pgrid'); fl.forEach(x=>g.appendChild(posterFilm(x))); app.appendChild(g); return;
   }
@@ -383,14 +390,8 @@ function viewReciter(k){
   const list=(LIB.poems||[]).filter(x=>x.ch===r.name);
   app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>${esc(r.name)}</h1><p>${list.length} قصيدة ولطمية · الأحدث أولاً</p>`}));
   if(list[0]){
-    const s0=list[0], sp=el('section','spot');
-    sp.innerHTML=`<img alt="" src="${thumb(s0.id,'maxresdefault.jpg')}"><div class="sv"></div>
-      <div class="sb"><div class="sk">الأحدث</div><h2>${esc(s0.t)}</h2>
-      <div class="tags">${s0.d?`<span class="tag">${esc(s0.d)}</span>`:''}<span class="tag">${esc(r.name)}</span></div>
-      <button class="play" type="button">شاهد الآن</button></div>`;
-    const si=sp.querySelector('img'); si.onerror=function(){this.onerror=null;this.src=thumb(s0.id);};
-    sp.querySelector('.play').onclick=()=>play(s0.id);
-    app.appendChild(sp);
+    const s0=list[0];
+    app.appendChild(spotlightEl(s0,{kick:'الأحدث',tags:[s0.d,r.name]}));
   }
   const g=el('div','pgrid'); list.forEach(x=>g.appendChild(posterTalk(x))); app.appendChild(g);
   [...g.querySelectorAll('img')].slice(0,12).forEach(i=>{i.loading='eager';});
