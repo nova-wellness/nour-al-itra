@@ -1,6 +1,7 @@
 (function(){
 'use strict';
 const LIB = window.LIB || {};
+const SCHOLARS = LIB.scholars || [];
 const CONTACT_WA = '201008615980';
 const CATS = {
   films:{title:'أفلام', sub:'أفلام سينمائية عن أهل البيت والأنبياء، مدبلجة للعربية'},
@@ -8,7 +9,7 @@ const CATS = {
   programs:{title:'برامج', sub:'برامج وحوارات من قناة فدك للإعلام'},
   mervat:{title:'د. ميرفت عمد', sub:'محاضرات في العقيدة والفلسفة — من منصة عليون'},
   researchers:{title:'باحثين ومحاضرين', sub:'باحثون ومحاضرون وليسوا مراجع دينية — المصدر باسم كل واحد'},
-  salman:{title:'الشيخ أحمد سلمان', sub:'محاضرات ومحاورات ومناظرات — من قناته الرسمية'},
+  scholars:{title:'علماء ومحاضرين', sub:'لكل عالم صفحته — محاضرات ومناظرات من قنواتهم الرسمية'},
   marja:{title:'المرجعية', sub:'الموقع الرسمي لمكتب سماحة السيد السيستاني'},
   poems:{title:'قصائد ولطميات', sub:'من القنوات الرسمية للرواديد'},
   duas:{title:'أدعية وزيارات', sub:'أدعية وزيارات بصوت القراء'},
@@ -19,7 +20,7 @@ const CATS = {
   iran:{title:'رواديد إيران', sub:'لطميات ومدائح من أشهر مداحي إيران — من قنواتهم الرسمية'},
   docs:{title:'وثائقيات', sub:'أفلام وثائقية من العتبة العباسية المقدسة'}
 };
-const ORDER=['films','series','programs','mervat','researchers','salman','salman','poems','iran','docs','duas','lectures','quran','adhan','archive','marja'];
+const ORDER=['films','series','programs','mervat','researchers','scholars','poems','iran','docs','duas','lectures','quran','adhan','archive','marja'];
 const STORE={fav:'ni_favs',hist:'ni_hist',theme:'ni_theme'};
 
 const $=(s,r)=>(r||document).querySelector(s);
@@ -38,6 +39,7 @@ function addItem(it,cat,extra){
   (BYCAT[cat]=BYCAT[cat]||[]).push(it.id);
 }
 ['films','series','programs','mervat','researchers','poems','iran','docs','duas','lectures','quran','archive','adhan','new','marja'].forEach(c=>(LIB[c]||[]).forEach(it=>addItem(it,c)));
+SCHOLARS.forEach(sch=>(LIB[sch.key]||[]).forEach(it=>addItem(it,'scholar-'+sch.key,{scholar:sch.key})));
 (LIB.series||[]).forEach(s=>(s.eps||[]).forEach(e=>addItem({id:e.id,t:e.t,ch:s.ch,d:e.d},'series',{seriesId:s.id,n:e.n})));
 const TOTAL=Object.keys(IDX).length;
 const SERIES=LIB.series||[];
@@ -84,6 +86,34 @@ function posterEl(id,title,badge,dur,onClick){
 function posterFilm(it){ return posterEl(it.id, it.t, 'فيلم', it.d||'', ()=>play(it.id)); }
 function posterTalk(it){ return posterEl(it.id, it.t, 'محاضرة', it.d||'', ()=>play(it.id)); }
 function posterSeries(s){ return posterEl(s.cover||(s.eps[0]&&s.eps[0].id), s.name, 'مسلسل', s.eps.length+' حلقة', ()=>{location.hash='#/series/'+s.id;}); }
+function scholarCard(sch){
+  const list=LIB[sch.key]||[];
+  const cover=list[0]?list[0].id:'';
+  const a=el('div','poster');
+  a.innerHTML=`<img loading="lazy" alt="" src="${thumb(cover,'maxresdefault.jpg')}"><div class="pv"></div>
+    <span class="pb ser">عالم</span><span class="pm">${list.length} مادة</span>
+    <div class="pt">${esc(sch.name)}</div>`;
+  const img=a.querySelector('img'); img.onerror=function(){this.onerror=null;this.src=thumb(cover);};
+  a.onclick=()=>{location.hash='#/scholar/'+sch.key;};
+  return a;
+}
+function viewScholar(key){
+  const sch=SCHOLARS.find(x=>x.key===key); clear();
+  if(!sch){ location.hash='#/cat/scholars'; return; }
+  const list=LIB[key]||[];
+  app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>${esc(sch.name)}</h1><p>${esc(sch.sub||'')} · ${list.length} مادة · الأحدث أولاً</p>`}));
+  if(list[0]){
+    const s0=list[0], sp=el('section','spot');
+    sp.innerHTML=`<img alt="" src="${thumb(s0.id,'maxresdefault.jpg')}"><div class="sv"></div>
+      <div class="sb"><div class="sk">أحدث مادة</div><h2>${esc(s0.t)}</h2>
+      <div class="tags">${s0.d?`<span class="tag">${esc(s0.d)}</span>`:''}<span class="tag">${esc(sch.ch||'')}</span></div>
+      <button class="play" type="button">شاهد الآن</button></div>`;
+    const si=sp.querySelector('img'); si.onerror=function(){this.onerror=null;this.src=thumb(s0.id);};
+    sp.querySelector('.play').onclick=()=>play(s0.id);
+    app.appendChild(sp);
+  }
+  const g=el('div','pgrid'); list.forEach(x=>g.appendChild(posterTalk(x))); app.appendChild(g);
+}
 
 function rail(items){const r=el('div','rail'); items.forEach(x=>r.appendChild(x)); return r;}
 function sectionHead(title,moreHref){const d=el('div','section-head'); d.innerHTML=`<h2><span></span>${esc(title)}</h2>`+(moreHref?`<a href="${moreHref}">الكل</a>`:''); return d;}
@@ -159,7 +189,8 @@ function viewHome(){
   const blocks=[
     ['أفلام',(LIB.films||[]).slice(0,16).map(x=>posterFilm(x)),'#/cat/films','cinema'],
     ['مسلسلات',SERIES.map(s=>posterSeries(s)),'#/cat/series','cinema'],
-    ['الشيخ أحمد سلمان',(LIB.salman||[]).slice(0,14).map(x=>posterTalk(x)),'#/cat/salman','cinema'],
+    ['علماء ومحاضرين',SCHOLARS.map(sch=>scholarCard(sch)),'#/cat/scholars','cinema'],
+    ['أحدث المحاضرات',SCHOLARS.flatMap(sch=>(LIB[sch.key]||[]).slice(0,5).map(x=>posterTalk(x))).slice(0,14),'#/cat/scholars','cinema'],
     ['قصائد ولطميات',(LIB.poems||[]).slice(0,14).map(x=>x.id),'#/cat/poems'],
     ['أدعية وزيارات',(LIB.duas||[]).slice(0,12).map(x=>x.id),'#/cat/duas'],
     ['قرآن وتلاوات',(LIB.quran||[]).slice(0,10).map(x=>x.id),'#/cat/quran'],
@@ -207,20 +238,9 @@ function viewCat(key,params){
     app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>مسلسلات</h1><p>${SERIES.length} مسلسل — حلقات كاملة</p>`}));
     const g=el('div','pgrid'); SERIES.forEach(s=>g.appendChild(posterSeries(s))); app.appendChild(g); return;
   }
-  if(key==='salman'){
-    const sl=(LIB.salman||[]);
-    app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>الشيخ أحمد سلمان</h1><p>${sl.length} محاضرة ومحاورة ومناظرة — الأحدث أولاً · من قناته الرسمية</p>`}));
-    if(sl[0]){
-      const s0=sl[0], sp=el('section','spot');
-      sp.innerHTML=`<img alt="" src="${thumb(s0.id,'maxresdefault.jpg')}"><div class="sv"></div>
-        <div class="sb"><div class="sk">أحدث محاضرة</div><h2>${esc(s0.t)}</h2>
-        <div class="tags"><span class="tag hot">محاضرة</span>${s0.d?`<span class="tag">${esc(s0.d)}</span>`:''}<span class="tag">القناة الرسمية</span></div>
-        <button class="play" type="button">شاهد الآن</button></div>`;
-      const si=sp.querySelector('img'); si.onerror=function(){this.onerror=null;this.src=thumb(s0.id);};
-      sp.querySelector('.play').onclick=()=>play(s0.id);
-      app.appendChild(sp);
-    }
-    const g=el('div','pgrid'); sl.forEach(x=>g.appendChild(posterTalk(x))); app.appendChild(g); return;
+  if(key==='scholars'){
+    app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>علماء ومحاضرين</h1><p>${SCHOLARS.length} — لكل واحد صفحته ومحاضراته</p>`}));
+    const g=el('div','pgrid'); SCHOLARS.forEach(sch=>g.appendChild(scholarCard(sch))); app.appendChild(g); return;
   }
   if(key==='films'){
     const fl=(LIB.films||[]);
@@ -363,7 +383,7 @@ function viewMore(){
     ['#/cat/programs','برامج','برامج وحوارات من فدك'],
     ['#/cat/mervat','د. ميرفت عمد','محاضرات من عليون'],
     ['#/cat/researchers','باحثين ومحاضرين','باحثون لا مراجع دينية'],
-    ['#/cat/salman','الشيخ أحمد سلمان','محاضرات ومناظرات'],
+    ['#/cat/scholars','علماء ومحاضرين','محاضرات ومناظرات لكل عالم'],
     ['#/cat/marja','المرجعية','الموقع الرسمي للمكتب'],
     ['#/cat/archive','بث سابق','أرشيف القنوات'],
     ['#/favs','المفضلة','ما حفظته للرجوع إليه'],
@@ -539,6 +559,7 @@ function route(){
   if(parts[0]==='home'||!parts[0]) return viewHome();
   if(parts[0]==='cat') return viewCat(parts[1]||'films',params);
   if(parts[0]==='series') return viewSeries(parts[1]);
+  if(parts[0]==='scholar') return viewScholar(parts[1]);
   if(parts[0]==='live') return viewLive();
   if(parts[0]==='index') return viewIndex();
   if(parts[0]==='favs') return viewFavs();
