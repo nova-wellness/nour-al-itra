@@ -286,3 +286,6 @@ html[data-theme="light"] .install-sheet{background:#fff}
 .page-head{padding-bottom:6px}
 .spot+.section{margin-top:4px}
 .spot h2{font-size:19px}
+
+.welcome{margin:10px 16px 4px;padding:10px 14px;border-radius:14px;text-align:center;font-size:14px;font-weight:700;
+  color:#f4e3bb;background:linear-gradient(90deg,rgba(233,185,73,.10),rgba(176,27,46,.10));border:1px solid var(--line)}

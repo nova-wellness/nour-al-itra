@@ -9,6 +9,7 @@ const CONTACT_WA = '201008615980';
 const CATS = {
   films:{title:'أفلام', sub:'أفلام سينمائية عن أهل البيت والأنبياء، مدبلجة للعربية'},
   series:{title:'مسلسلات', sub:'مسلسلات كاملة عن أهل البيت وسيرتهم'},
+  kids:{title:'أطفال وقصص', sub:'قصص أهل البيت بالكرتون — من قنوات شيعية'},
   programs:{title:'برامج', sub:'برامج وحوارات من قناة فدك للإعلام'},
   mervat:{title:'د. ميرفت عمد', sub:'محاضرات في العقيدة والفلسفة — من منصة عليون'},
   researchers:{title:'باحثين ومحاضرين', sub:'باحثون ومحاضرون وليسوا مراجع دينية — المصدر باسم كل واحد'},
@@ -25,7 +26,7 @@ const CATS = {
   iran:{title:'رواديد إيران', sub:'لطميات ومدائح من أشهر مداحي إيران — من قنواتهم الرسمية'},
   docs:{title:'وثائقيات', sub:'أفلام وثائقية من العتبة العباسية المقدسة'}
 };
-const ORDER=['films','series','programs','mervat','researchers','scholars','reciters','najaf','poems','iran','docs','duas','lectures','quran','adhan','archive','marja'];
+const ORDER=['films','series','kids','programs','mervat','researchers','scholars','reciters','najaf','poems','iran','docs','duas','lectures','quran','adhan','archive','marja'];
 const STORE={fav:'ni_favs',hist:'ni_hist',theme:'ni_theme'};
 
 const $=(s,r)=>(r||document).querySelector(s);
@@ -43,7 +44,7 @@ function addItem(it,cat,extra){
   IDX[it.id]=Object.assign({id:it.id,t:it.t,ch:it.ch,d:it.d||'',url:it.url||'',cat:cat},extra||{});
   (BYCAT[cat]=BYCAT[cat]||[]).push(it.id);
 }
-['films','series','programs','mervat','researchers','poems','iran','docs','duas','lectures','quran','archive','adhan','new','marja'].forEach(c=>(LIB[c]||[]).forEach(it=>addItem(it,c)));
+['films','series','kids','programs','mervat','researchers','poems','iran','docs','duas','lectures','quran','archive','adhan','new','marja'].forEach(c=>(LIB[c]||[]).forEach(it=>addItem(it,c)));
 SCHOLARS.forEach(sch=>(LIB[sch.key]||[]).forEach(it=>addItem(it,'scholar-'+sch.key,{scholar:sch.key})));
 (LIB.series||[]).forEach(s=>(s.eps||[]).forEach(e=>addItem({id:e.id,t:e.t,ch:s.ch,d:e.d},'series',{seriesId:s.id,n:e.n})));
 const TOTAL=Object.keys(IDX).length;
@@ -151,6 +152,9 @@ function installCard(){
 
 function viewHome(){
   clear();
+  const welcome=el('div','welcome');
+  welcome.textContent='دكتور نون ترحب بكم';
+  app.appendChild(welcome);
   if(!isStandalone()) app.appendChild(installCard());
   if(LIVE.length){
     const s=el('section','section');
@@ -203,6 +207,7 @@ function viewHome(){
   const blocks=[
     ['أفلام',(LIB.films||[]).slice(0,16).map(x=>posterFilm(x)),'#/cat/films','cinema'],
     ['مسلسلات',SERIES.map(s=>posterSeries(s)),'#/cat/series','cinema'],
+    ['أطفال وقصص',(LIB.kids||[]).slice(0,14).map(x=>posterEl(x.id,x.t,'كرتون',x.d||'',()=>play(x.id))),'#/cat/kids','cinema'],
     ['علماء ومحاضرين',SCHOLARS.map(sch=>scholarCard(sch)),'#/cat/scholars','cinema'],
     ['أحدث المحاضرات',SCHOLARS.flatMap(sch=>(LIB[sch.key]||[]).slice(0,5).map(x=>posterTalk(x))).slice(0,14),'#/cat/scholars','cinema'],
     ['رواديد',RECITERS.slice(0,14).map(r=>reciterCard(r)),'#/cat/reciters','cinema'],
@@ -253,6 +258,22 @@ function viewCat(key,params){
   if(key==='series'){
     app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>مسلسلات</h1><p>${SERIES.length} مسلسل — حلقات كاملة</p>`}));
     const g=el('div','pgrid'); SERIES.forEach(s=>g.appendChild(posterSeries(s))); app.appendChild(g); return;
+  }
+  if(key==='kids'){
+    const kl=(LIB.kids||[]);
+    app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>أطفال وقصص</h1><p>${kl.length} مادة — قصص أهل البيت بالكرتون</p>`}));
+    if(kl[0]){
+      const s0=kl.slice().sort((x,y)=>dsec(y.d)-dsec(x.d))[0], sp=el('section','spot');
+      sp.innerHTML=`<img alt="" src="${thumb(s0.id,'mqdefault.jpg')}"><div class="sv"></div>
+        <div class="sb"><div class="sk">للأطفال</div><h2>${esc(s0.t)}</h2>
+        <div class="tags">${s0.d?`<span class="tag">${esc(s0.d)}</span>`:''}<span class="tag">${esc(s0.ch||'')}</span></div>
+        <button class="play" type="button">شاهد الآن</button></div>`;
+      const si=sp.querySelector('img'); si.onerror=function(){this.onerror=null;this.src=thumb(s0.id);};
+      sp.querySelector('.play').onclick=()=>play(s0.id);
+      app.appendChild(sp);
+    }
+    const g=el('div','pgrid'); kl.forEach(x=>g.appendChild(posterEl(x.id,x.t,'كرتون',x.d||'',()=>play(x.id)))); app.appendChild(g);
+    return;
   }
   if(key==='najaf'){
     const nl=(LIB.najaf||[]);
@@ -448,6 +469,7 @@ function viewMore(){
     ['#/index','الفهرس','كل الأقسام وأعدادها'],
     ['#/live','بث مباشر','القنوات الرسمية'],
     ['#/cat/adhan','أذان المراقد','الأذان من العتبات'],
+    ['#/cat/kids','أطفال وقصص','قصص أهل البيت بالكرتون'],
     ['#/cat/programs','برامج','برامج وحوارات من فدك'],
     ['#/cat/mervat','د. ميرفت عمد','محاضرات من عليون'],
     ['#/cat/researchers','باحثين ومحاضرين','باحثون لا مراجع دينية'],
@@ -484,7 +506,7 @@ function viewAbout(){
   <b>المصادر:</b> كل المواد تُعرض من قنواتها الرسمية على يوتيوب. التطبيق لا يستضيف ملفات فيديو ولا يعيد نشرها.<br><br>
   <b>عدد المواد:</b> ${TOTAL} مادة، منها ${SERIES.length} مسلسل و${LIVE.length} قناة بث.<br><br>
   <b>الخصوصية:</b> لا حسابات ولا تسجيل. المفضلة وسجل المشاهدة محفوظان على جهازك فقط.<br><br>
-  <b>مع تحيات دكتور نون.</b>`;
+  <b>دكتور نون ترحب بكم.</b>`;
   app.appendChild(n);
   app.appendChild(contactBlock());
 }
