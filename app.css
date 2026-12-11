@@ -25,6 +25,8 @@ button{font-family:inherit}
 .splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
   background:radial-gradient(700px 500px at 50% 35%, #14100a 0%, #08090C 70%);transition:opacity .5s, visibility .5s}
 .splash.gone{opacity:0;visibility:hidden}
+.splash{animation:splashOut .45s ease 1.45s forwards}
+@keyframes splashOut{to{opacity:0;visibility:hidden}}
 .splash-mark{width:104px;height:104px;color:var(--gold);filter:drop-shadow(0 0 26px rgba(233,185,73,.45));animation:pop .9s cubic-bezier(.2,.9,.3,1.2)}
 .splash h1{font-size:30px;margin:2px 0 0;letter-spacing:.5px;font-weight:800}
 .splash p{margin:0;color:var(--muted);font-size:14px;letter-spacing:2px}

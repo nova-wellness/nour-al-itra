@@ -343,6 +343,8 @@ $('#btn-install').addEventListener('click',()=>{ if(deferredPrompt){ deferredPro
 if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
 
 /* ---------- boot ---------- */
-setTimeout(()=>{ const s=$('#splash'); if(s) s.classList.add('gone'); }, 1500);
+const sp=$('#splash');
+if(sp && /nosplash/.test(location.search)){ sp.classList.add('gone'); sp.style.display='none'; }
+setTimeout(()=>{ if(sp) sp.classList.add('gone'); }, 1500);
 route();
 })();
