@@ -1,7 +1,8 @@
 :root{
-  --bg:#08090C; --bg2:#0B0D12; --card:#12151D; --card2:#171B25;
-  --gold:#E9B949; --gold2:#F7D98B; --crimson:#B01B2E; --teal:#1E7F7A;
-  --text:#F4F0E7; --muted:#98A0AE; --line:rgba(233,185,73,.16);
+  --bg:#06120D; --bg2:#08190F; --card:#0E2117; --card2:#123021;
+  --gold:#E9B949; --gold2:#F7D98B; --crimson:#8E1B2A; --teal:#1E7F7A;
+  --text:#F4F0E7; --muted:#94A99C; --line:rgba(233,185,73,.18);
+  --glow1:rgba(176,27,46,.16); --glow2:rgba(233,185,73,.12);
   --radius:18px; --tab-h:66px;
   --shadow:0 18px 40px rgba(0,0,0,.55);
 }
@@ -9,8 +10,8 @@
 html,body{margin:0;padding:0}
 body{
   background:
-    radial-gradient(1100px 520px at 85% -8%, rgba(176,27,46,.20), transparent 62%),
-    radial-gradient(900px 480px at 8% 4%, rgba(233,185,73,.10), transparent 60%),
+    radial-gradient(1100px 520px at 85% -8%, var(--glow1), transparent 62%),
+    radial-gradient(900px 480px at 8% 4%, var(--glow2), transparent 60%),
     var(--bg);
   color:var(--text); font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;
   min-height:100vh; padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px));
@@ -216,24 +217,29 @@ body.installed #installbar{display:none}
   color:var(--text);border-radius:14px;padding:12px;font-size:14px;font-weight:700}
 .theme-pick.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
 .sw{width:26px;height:26px;border-radius:9px;display:inline-block;border:1px solid rgba(255,255,255,.25)}
-.sw-gold{background:linear-gradient(135deg,#F7D98B,#B01B2E)}
-.sw-night{background:linear-gradient(135deg,#7CC7FF,#0B1A33)}
-.sw-emerald{background:linear-gradient(135deg,#5FD3A0,#07301F)}
+.sw-gold{background:linear-gradient(135deg,#F7D98B,#0E2117)}
+.sw-night{background:linear-gradient(135deg,#F7D98B,#0C1726)}
+.sw-maroon{background:linear-gradient(135deg,#F0C463,#B01B2E)}
 .sw-light{background:linear-gradient(135deg,#fff,#C79A3C)}
 
 .morebtn{display:block;margin:6px auto 20px;padding:11px 26px}
 .cnt{color:var(--gold2);font-weight:800;font-size:14px}
 
-/* themes */
-html[data-theme="night"]{--bg:#05070F;--bg2:#0A1020;--card:#0E1626;--card2:#12203a;
-  --gold:#7CC7FF;--gold2:#BFE4FF;--crimson:#2B5DA8;--teal:#1E7F7A;--line:rgba(124,199,255,.20);--text:#EAF2FF;--muted:#93A6C2}
-html[data-theme="emerald"]{--bg:#04100B;--bg2:#071A12;--card:#0B2118;--card2:#0F2A1E;
-  --gold:#5FD3A0;--gold2:#B7F0D6;--crimson:#1F6B4C;--line:rgba(95,211,160,.20);--text:#EAFBF3;--muted:#8FB8A6}
+/* themes: the gold stays gold in every theme, only the ground changes */
+html[data-theme="night"]{--bg:#050B14;--bg2:#081422;--card:#0C1726;--card2:#102136;
+  --gold:#E9B949;--gold2:#F7D98B;--crimson:#8E1B2A;--teal:#1E7F7A;
+  --line:rgba(233,185,73,.18);--text:#F1F5FF;--muted:#94A3BE;
+  --glow1:rgba(43,93,168,.22);--glow2:rgba(233,185,73,.12)}
+html[data-theme="maroon"]{--bg:#14060A;--bg2:#1C0910;--card:#251016;--card2:#30151D;
+  --gold:#F0C463;--gold2:#FBE1A4;--crimson:#B01B2E;--teal:#1E7F7A;
+  --line:rgba(240,196,99,.22);--text:#FBF1E9;--muted:#C4A79F;
+  --glow1:rgba(176,27,46,.30);--glow2:rgba(240,196,99,.14)}
 html[data-theme="light"]{--bg:#F6F2E8;--bg2:#FFFFFF;--card:#FFFFFF;--card2:#FBF7EE;
   --gold:#A8761C;--gold2:#8A5F12;--crimson:#9B2233;--line:rgba(168,118,28,.22);--text:#1C1A16;--muted:#6E6656;
+  --glow1:rgba(176,27,46,.10);--glow2:rgba(233,185,73,.18);
   --shadow:0 12px 30px rgba(60,45,20,.12)}
-html[data-theme="light"] body{background:radial-gradient(900px 420px at 85% -8%,rgba(176,27,46,.10),transparent 62%),
-  radial-gradient(800px 420px at 8% 4%,rgba(233,185,73,.18),transparent 60%),var(--bg)}
+html[data-theme="light"] body{background:radial-gradient(900px 420px at 85% -8%,var(--glow1),transparent 62%),
+  radial-gradient(800px 420px at 8% 4%,var(--glow2),transparent 60%),var(--bg)}
 html[data-theme="light"] .topbar{background:linear-gradient(180deg,rgba(246,242,232,.96),rgba(246,242,232,.6) 80%,transparent)}
 html[data-theme="light"] .card,html[data-theme="light"] .more-list a,html[data-theme="light"] .more-list button{background:#fff}
 html[data-theme="light"] .brand-txt small{color:#fff}
@@ -279,6 +285,8 @@ html[data-theme="light"] .install-sheet{background:#fff}
 @media(min-width:860px){.pgrid{grid-template-columns:repeat(5,1fr)}}
 
 .poster{background:linear-gradient(150deg,#17203a,#0b0e15 55%,#1c1509)}
+.thumb .pfall{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:800;
+  color:rgba(233,185,73,.55);background:radial-gradient(circle at 50% 40%,rgba(233,185,73,.14),transparent 62%)}
 .poster .pfall{position:absolute;inset:0;display:grid;place-items:center;font-size:58px;font-weight:800;
   color:rgba(233,185,73,.5);background:radial-gradient(circle at 50% 38%,rgba(233,185,73,.16),transparent 62%)}
 .poster .pfall::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 14px,rgba(233,185,73,.035) 14px 15px)}
