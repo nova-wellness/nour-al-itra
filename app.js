@@ -4,6 +4,10 @@ const LIB = window.LIB || {};
 const CONTACT_WA = '201008615980';
 const CATS = {
   films:{title:'أفلام', sub:'أفلام سينمائية عن أهل البيت والأنبياء، مدبلجة للعربية'},
+  programs:{title:'برامج', sub:'برامج وحوارات من قناة فدك للإعلام'},
+  mervat:{title:'د. ميرفت عمد', sub:'محاضرات في العقيدة والفلسفة — من منصة عليون'},
+  researchers:{title:'باحثين ومحاضرين', sub:'باحثون ومحاضرون وليسوا مراجع دينية — المصدر باسم كل واحد'},
+  marja:{title:'المرجعية', sub:'الموقع الرسمي لمكتب سماحة السيد السيستاني'},
   poems:{title:'قصائد ولطميات', sub:'من القنوات الرسمية للرواديد'},
   duas:{title:'أدعية وزيارات', sub:'أدعية وزيارات بصوت القراء'},
   quran:{title:'قرآن وتلاوات', sub:'تلاوات من المحافل القرآنية في العتبات المقدسة'},
@@ -13,7 +17,7 @@ const CATS = {
   iran:{title:'رواديد إيران', sub:'لطميات ومدائح من أشهر مداحي إيران — من قنواتهم الرسمية'},
   docs:{title:'وثائقيات', sub:'أفلام وثائقية من العتبة العباسية المقدسة'}
 };
-const ORDER=['films','poems','iran','docs','duas','lectures','quran','adhan','archive'];
+const ORDER=['films','programs','mervat','researchers','poems','iran','docs','duas','lectures','quran','adhan','archive','marja'];
 const STORE={fav:'ni_favs',hist:'ni_hist',theme:'ni_theme'};
 
 const $=(s,r)=>(r||document).querySelector(s);
@@ -26,11 +30,12 @@ function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 /* ---------- index ---------- */
 const IDX={}; const BYCAT={};
 function addItem(it,cat,extra){
-  if(!it||!it.id) return;
-  IDX[it.id]=Object.assign({id:it.id,t:it.t,ch:it.ch,d:it.d||'',cat:cat},extra||{});
+  if(!it||(!it.id&&!it.url)) return;
+  if(!it.id) it.id='ext-'+cat+'-'+(Object.keys(IDX).length);
+  IDX[it.id]=Object.assign({id:it.id,t:it.t,ch:it.ch,d:it.d||'',url:it.url||'',cat:cat},extra||{});
   (BYCAT[cat]=BYCAT[cat]||[]).push(it.id);
 }
-['films','poems','iran','docs','duas','lectures','quran','archive','adhan','new'].forEach(c=>(LIB[c]||[]).forEach(it=>addItem(it,c)));
+['films','programs','mervat','researchers','poems','iran','docs','duas','lectures','quran','archive','adhan','new','marja'].forEach(c=>(LIB[c]||[]).forEach(it=>addItem(it,c)));
 (LIB.series||[]).forEach(s=>(s.eps||[]).forEach(e=>addItem({id:e.id,t:e.t,ch:s.ch,d:e.d},'series',{seriesId:s.id,n:e.n})));
 const TOTAL=Object.keys(IDX).length;
 const SERIES=LIB.series||[];
@@ -46,6 +51,12 @@ function card(id,opts){
   if(it.cat==='series') badge=`<span class="badge series">مسلسل · ح ${it.n}</span>`;
   else if(it.cat==='archive') badge=`<span class="badge">بث سابق</span>`;
   else if(opts.badge) badge=`<span class="badge">${esc(opts.badge)}</span>`;
+  if(it.url){
+    a.innerHTML=`<div class="thumb" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(140deg,#1b2030,#0c0f16);color:#e8c37a;font-size:13px;text-align:center;padding:12px;line-height:1.5">${esc(it.ch||'')}</div>
+      <h3>${esc(it.t)}</h3><p>${esc(it.ch||'')}</p>`;
+    a.addEventListener('click',()=>window.open(it.url,'_blank','noopener'));
+    return a;
+  }
   a.innerHTML=`<div class="thumb"><img loading="lazy" src="${thumb(id)}" alt="${esc(it.t)}">${it.d?`<span class="dur">${esc(it.d)}</span>`:''}${badge}</div>
     <h3>${esc(it.t)}</h3><p>${esc(it.ch||'')}</p>`;
   a.addEventListener('click',()=>play(id));
@@ -299,8 +310,10 @@ function viewMore(){
     ['#/index','الفهرس','كل الأقسام وأعدادها'],
     ['#/live','بث مباشر','القنوات الرسمية'],
     ['#/cat/adhan','أذان المراقد','الأذان من العتبات'],
-    ['#/cat/debates','مناظرات','حوارات عقدية'],
-    ['#/cat/programs','برامج','برامج قرآنية'],
+    ['#/cat/programs','برامج','برامج وحوارات من فدك'],
+    ['#/cat/mervat','د. ميرفت عمد','محاضرات من عليون'],
+    ['#/cat/researchers','باحثين ومحاضرين','باحثون لا مراجع دينية'],
+    ['#/cat/marja','المرجعية','الموقع الرسمي للمكتب'],
     ['#/cat/archive','بث سابق','أرشيف القنوات'],
     ['#/favs','المفضلة','ما حفظته للرجوع إليه'],
     ['#/about','عن التطبيق','المصادر وطريقة العمل']
