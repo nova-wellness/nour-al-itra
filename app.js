@@ -31,7 +31,7 @@ function addItem(it,cat,extra){
   IDX[it.id]=Object.assign({id:it.id,t:it.t,ch:it.ch,d:it.d||'',cat:cat},extra||{});
   (BYCAT[cat]=BYCAT[cat]||[]).push(it.id);
 }
-['films','poems','duas','lectures','quran','archive','adhan','debates','programs'].forEach(c=>(LIB[c]||[]).forEach(it=>addItem(it,c)));
+['films','poems','duas','lectures','quran','archive','adhan','debates','programs','new'].forEach(c=>(LIB[c]||[]).forEach(it=>addItem(it,c)));
 (LIB.series||[]).forEach(s=>(s.eps||[]).forEach(e=>addItem({id:e.id,t:e.t,ch:s.ch,d:e.d},'series',{seriesId:s.id,n:e.n})));
 const TOTAL=Object.keys(IDX).length;
 const SERIES=LIB.series||[];
@@ -93,6 +93,13 @@ function viewHome(){
       r.appendChild(b);
     });
     s.appendChild(r); app.appendChild(s);
+  }
+  const fresh=(LIB.new||[]).filter(x=>IDX[x.id]).slice(0,14);
+  if(fresh.length){
+    const s=el('section','section');
+    s.appendChild(sectionHead('جديد على نور العترة','#/cat/poems'));
+    s.appendChild(rail(fresh.map(x=>card(x.id,{badge:'جديد'}))));
+    app.appendChild(s);
   }
   const feat=[];
   ['zqZ4X_SiccU','U_FESEIBa1Q','QS0TECOFgFE','xNjUpwMgRM8','VfQU2eIHtKI','KiiuIZtylCA'].forEach(id=>{if(IDX[id])feat.push(id);});
