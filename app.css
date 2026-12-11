@@ -214,9 +214,9 @@ body.installed #installbar{display:none}
 /* ---------- themes ---------- */
 .theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:4px}
 .theme-pick{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);
-  color:var(--text);border-radius:14px;padding:12px;font-size:14px;font-weight:700}
+  color:var(--text);border-radius:14px;padding:10px 12px;font-size:13.5px;font-weight:700}
 .theme-pick.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
-.sw{width:26px;height:26px;border-radius:9px;display:inline-block;border:1px solid rgba(255,255,255,.25)}
+.sw{width:48px;height:48px;border-radius:12px;display:inline-block;border:1px solid rgba(255,255,255,.25);flex:0 0 auto}
 .sw-gold{background:linear-gradient(135deg,#F7D98B,#0E2117)}
 .sw-night{background:linear-gradient(135deg,#F7D98B,#0C1726)}
 .sw-maroon{background:linear-gradient(135deg,#F0C463,#B01B2E)}
