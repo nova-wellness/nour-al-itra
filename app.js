@@ -788,3 +788,17 @@ setTimeout(()=>{if(sp) sp.classList.add('gone');},1500);
 route();
 if(window.__booted) window.__booted();
 })();
+
+/* ---------- ad slot: WhatsApp lead form ---------- */
+const AD_WA='201008615980';
+function adLead(){
+  const msg='أهلاً، عايز أعلن في تطبيق نور العترة.\n'
+    +'الإعلان عن: \n'
+    +'المدة: \n'
+    +'الاسم: ';
+  return 'https://wa.me/'+AD_WA+'?text='+encodeURIComponent(msg);
+}
+(function(){
+  const b=document.getElementById('btn-adslot');
+  if(b) b.addEventListener('click',function(){ window.open(adLead(),'_blank','noopener'); });
+})();

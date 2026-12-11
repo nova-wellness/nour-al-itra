@@ -313,3 +313,15 @@ html[data-theme="light"] .install-sheet{background:#fff}
 .player-more{padding:14px 16px 6px}
 .player-more h3{font-size:14px;margin:0 0 10px;color:var(--gold2);font-weight:800}
 .player-more .rail{padding:0}
+
+/* ---------- ad slot ---------- */
+.adslot{padding:14px 16px 4px}
+.adslot-in{position:relative;border-radius:18px;padding:16px 16px 14px;text-align:center;overflow:hidden;
+  background:linear-gradient(150deg,rgba(233,185,73,.14),rgba(176,27,46,.10) 60%,rgba(18,21,29,.9));
+  border:1px solid rgba(233,185,73,.34);box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.adslot-in:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 16px,rgba(233,185,73,.05) 16px 17px);pointer-events:none}
+.adslot-k{font-size:10.5px;font-weight:800;letter-spacing:.18em;color:var(--gold);margin-bottom:6px}
+.adslot-t{font-size:16px;font-weight:800;color:#f8ecd2;margin-bottom:4px}
+.adslot-s{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.adslot-b{width:100%;padding:12px;border-radius:999px;border:0;font-weight:800;font-size:14.5px;
+  background:linear-gradient(90deg,var(--gold),#c8912b);color:#1a1206;font-family:inherit}
