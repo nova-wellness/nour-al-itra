@@ -70,6 +70,19 @@ function seriesCard(s){
   a.addEventListener('click',()=>{location.hash='#/series/'+s.id;});
   return a;
 }
+function posterEl(id,title,badge,dur,onClick){
+  const a=el('div','poster');
+  a.innerHTML=`<img loading="lazy" alt="" src="${thumb(id,'maxresdefault.jpg')}"><div class="pv"></div>
+    <span class="pb${badge==='مسلسل'?' ser':''}">${esc(badge)}</span>${dur?`<span class="pm">${esc(dur)}</span>`:''}
+    <div class="pl"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></div>
+    <div class="pt">${esc(title)}</div>`;
+  const img=a.querySelector('img'); img.onerror=function(){this.onerror=null;this.src=thumb(id);};
+  a.onclick=onClick;
+  return a;
+}
+function posterFilm(it){ return posterEl(it.id, it.t, 'فيلم', it.d||'', ()=>play(it.id)); }
+function posterSeries(s){ return posterEl(s.cover||(s.eps[0]&&s.eps[0].id), s.name, 'مسلسل', s.eps.length+' حلقة', ()=>{location.hash='#/series/'+s.id;}); }
+
 function rail(items){const r=el('div','rail'); items.forEach(x=>r.appendChild(x)); return r;}
 function sectionHead(title,moreHref){const d=el('div','section-head'); d.innerHTML=`<h2><span></span>${esc(title)}</h2>`+(moreHref?`<a href="${moreHref}">الكل</a>`:''); return d;}
 
@@ -142,8 +155,8 @@ function viewHome(){
   if(hist.length){const s=el('section','section'); s.appendChild(sectionHead('أكمل المشاهدة')); s.appendChild(rail(hist.map(h=>card(h.id)))); app.appendChild(s);}
   const reciters=topReciters(12);
   const blocks=[
-    ['أفلام مختارة',(LIB.films||[]).slice(0,12).map(x=>x.id),'#/cat/films'],
-    ['مسلسلات',SERIES.map(s=>seriesCard(s)),'#/cat/series'],
+    ['أفلام',(LIB.films||[]).slice(0,16).map(x=>posterFilm(x)),'#/cat/films','cinema'],
+    ['مسلسلات',SERIES.map(s=>posterSeries(s)),'#/cat/series','cinema'],
     ['قصائد ولطميات',(LIB.poems||[]).slice(0,14).map(x=>x.id),'#/cat/poems'],
     ['أدعية وزيارات',(LIB.duas||[]).slice(0,12).map(x=>x.id),'#/cat/duas'],
     ['قرآن وتلاوات',(LIB.quran||[]).slice(0,10).map(x=>x.id),'#/cat/quran'],
@@ -151,10 +164,13 @@ function viewHome(){
     ['مجالس ومنبر',(LIB.lectures||[]).slice(0,10).map(x=>x.id),'#/cat/lectures'],
     ['بث سابق',(LIB.archive||[]).slice(0,12).map(x=>x.id),'#/cat/archive']
   ];
-  blocks.forEach(([title,items,href])=>{
+  blocks.forEach(([title,items,href,cls])=>{
     if(!items.length) return;
     const s=el('section','section'); s.appendChild(sectionHead(title,href));
-    s.appendChild(rail(items.map(x=>typeof x==='string'?card(x):x))); app.appendChild(s);
+    const nodes=items.map(x=>typeof x==='string'?card(x):x);
+    if(cls==='cinema'){ const r=el('div','cinema'); nodes.forEach(n=>r.appendChild(n)); s.appendChild(r); }
+    else s.appendChild(rail(nodes));
+    app.appendChild(s);
   });
   if(reciters.length){
     const s=el('section','section'); s.appendChild(sectionHead('رواديد وقنوات','#/index'));
@@ -186,7 +202,22 @@ function viewCat(key,params){
   clear();
   if(key==='series'){
     app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>مسلسلات</h1><p>${SERIES.length} مسلسل — حلقات كاملة</p>`}));
-    const g=el('div','grid'); SERIES.forEach(s=>g.appendChild(seriesCard(s))); app.appendChild(g); return;
+    const g=el('div','pgrid'); SERIES.forEach(s=>g.appendChild(posterSeries(s))); app.appendChild(g); return;
+  }
+  if(key==='films'){
+    const fl=(LIB.films||[]);
+    app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>أفلام</h1><p>${fl.length} فيلم — مشاهدة كاملة من القنوات الرسمية</p>`}));
+    if(fl[0]){
+      const f0=fl[0], sp=el('section','spot');
+      sp.innerHTML=`<img alt="" src="${thumb(f0.id,'maxresdefault.jpg')}"><div class="sv"></div>
+        <div class="sb"><div class="sk">الفيلم المختار</div><h2>${esc(f0.t)}</h2>
+        <div class="tags"><span class="tag hot">فيلم</span>${f0.d?`<span class="tag">${esc(f0.d)}</span>`:''}<span class="tag">${esc(f0.ch||'')}</span></div>
+        <button class="play" type="button">شاهد الآن</button></div>`;
+      const si=sp.querySelector('img'); si.onerror=function(){this.onerror=null;this.src=thumb(f0.id);};
+      sp.querySelector('.play').onclick=()=>play(f0.id);
+      app.appendChild(sp);
+    }
+    const g=el('div','pgrid'); fl.forEach(x=>g.appendChild(posterFilm(x))); app.appendChild(g); return;
   }
   const meta=CATS[key]||{title:key,sub:''};
   const list=(LIB[key]||[]);
