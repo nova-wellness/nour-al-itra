@@ -164,6 +164,24 @@ function scholarCard(sch){
   const cover=list[0]?list[0].id:'';
   return posterEl(cover, sch.name, 'عالم', list.length+' مادة', ()=>{location.hash='#/scholar/'+sch.key;});
 }
+function pagedGrid(list,make){
+  const g=el('div','pgrid'); app.appendChild(g);
+  const more=el('button','btn ghost morebtn','تحميل المزيد'); more.type='button';
+  app.appendChild(more);
+  let shown=0;
+  function chunk(){
+    const next=list.slice(shown,shown+30);
+    next.forEach(x=>g.appendChild(make(x)));
+    shown+=next.length;
+    more.style.display=shown<list.length?'block':'none';
+  }
+  more.onclick=chunk; chunk();
+  return g;
+}
+function othersRail(title,href,cards){
+  if(!cards.length) return;
+  const s=el('section','section'); s.appendChild(sectionHead(title,href)); s.appendChild(rail(cards)); app.appendChild(s);
+}
 function viewScholar(key){
   const sch=SCHOLARS.find(x=>x.key===key); clear();
   if(!sch){ location.hash='#/cat/scholars'; return; }
@@ -173,7 +191,8 @@ function viewScholar(key){
     const s0=list[0];
     app.appendChild(spotlightEl(s0,{kick:'أحدث مادة',tags:[s0.d,s0.ch||sch.ch]}));
   }
-  const g=el('div','pgrid'); list.forEach(x=>g.appendChild(posterTalk(x))); app.appendChild(g);
+  pagedGrid(list,posterTalk);
+  othersRail('بقية العلماء','#/cat/scholars',SCHOLARS.filter(x=>x.key!==key).map(scholarCard));
 }
 
 function rail(items){const r=el('div','rail'); items.forEach(x=>r.appendChild(x)); return r;}
@@ -190,7 +209,7 @@ function installCard(){
     <div class="ib-txt"><b>ثبّت «نور العترة» على موبايلك</b><span>يفتح في ثانية، بدون متصفح ولا إعلانات</span></div>
     <button class="btn gold ib-btn" id="ib-install" type="button">تثبيت</button>`;
   const apk=el('div','ib-apk');
-  apk.innerHTML=`<a href="NourAlItra-1.0.apk" download>تحميل ملف APK للأندرويد</a><span>·</span><a href="#/about">طريقة التثبيت</a>`;
+  apk.innerHTML=`<a href="apk/NourAlItra-2.0.apk" download>تحميل ملف APK للأندرويد</a><span>·</span><a href="#/about">طريقة التثبيت</a>`;
   wrap.appendChild(d); wrap.appendChild(apk);
   setTimeout(()=>{const b=$('#ib-install'); if(b) b.onclick=doInstall;},0);
   return wrap;
@@ -415,8 +434,9 @@ function viewReciter(k){
     const s0=list[0];
     app.appendChild(spotlightEl(s0,{kick:'الأحدث',tags:[s0.d,r.name]}));
   }
-  const g=el('div','pgrid'); list.forEach(x=>g.appendChild(posterTalk(x))); app.appendChild(g);
+  const g=pagedGrid(list,posterTalk);
   [...g.querySelectorAll('img')].slice(0,12).forEach(i=>{i.loading='eager';});
+  othersRail('بقية الرواديد','#/cat/reciters',RECITERS.filter(x=>x.k!==k).slice(0,14).map(reciterCard));
 }
 
 function viewSeries(id){
