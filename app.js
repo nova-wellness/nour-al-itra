@@ -8,6 +8,7 @@ const CATS = {
   programs:{title:'برامج', sub:'برامج وحوارات من قناة فدك للإعلام'},
   mervat:{title:'د. ميرفت عمد', sub:'محاضرات في العقيدة والفلسفة — من منصة عليون'},
   researchers:{title:'باحثين ومحاضرين', sub:'باحثون ومحاضرون وليسوا مراجع دينية — المصدر باسم كل واحد'},
+  salman:{title:'الشيخ أحمد سلمان', sub:'محاضرات ومحاورات ومناظرات — من قناته الرسمية'},
   marja:{title:'المرجعية', sub:'الموقع الرسمي لمكتب سماحة السيد السيستاني'},
   poems:{title:'قصائد ولطميات', sub:'من القنوات الرسمية للرواديد'},
   duas:{title:'أدعية وزيارات', sub:'أدعية وزيارات بصوت القراء'},
@@ -18,7 +19,7 @@ const CATS = {
   iran:{title:'رواديد إيران', sub:'لطميات ومدائح من أشهر مداحي إيران — من قنواتهم الرسمية'},
   docs:{title:'وثائقيات', sub:'أفلام وثائقية من العتبة العباسية المقدسة'}
 };
-const ORDER=['films','series','programs','mervat','researchers','poems','iran','docs','duas','lectures','quran','adhan','archive','marja'];
+const ORDER=['films','series','programs','mervat','researchers','salman','salman','poems','iran','docs','duas','lectures','quran','adhan','archive','marja'];
 const STORE={fav:'ni_favs',hist:'ni_hist',theme:'ni_theme'};
 
 const $=(s,r)=>(r||document).querySelector(s);
@@ -81,6 +82,7 @@ function posterEl(id,title,badge,dur,onClick){
   return a;
 }
 function posterFilm(it){ return posterEl(it.id, it.t, 'فيلم', it.d||'', ()=>play(it.id)); }
+function posterTalk(it){ return posterEl(it.id, it.t, 'محاضرة', it.d||'', ()=>play(it.id)); }
 function posterSeries(s){ return posterEl(s.cover||(s.eps[0]&&s.eps[0].id), s.name, 'مسلسل', s.eps.length+' حلقة', ()=>{location.hash='#/series/'+s.id;}); }
 
 function rail(items){const r=el('div','rail'); items.forEach(x=>r.appendChild(x)); return r;}
@@ -157,6 +159,7 @@ function viewHome(){
   const blocks=[
     ['أفلام',(LIB.films||[]).slice(0,16).map(x=>posterFilm(x)),'#/cat/films','cinema'],
     ['مسلسلات',SERIES.map(s=>posterSeries(s)),'#/cat/series','cinema'],
+    ['الشيخ أحمد سلمان',(LIB.salman||[]).slice(0,14).map(x=>posterTalk(x)),'#/cat/salman','cinema'],
     ['قصائد ولطميات',(LIB.poems||[]).slice(0,14).map(x=>x.id),'#/cat/poems'],
     ['أدعية وزيارات',(LIB.duas||[]).slice(0,12).map(x=>x.id),'#/cat/duas'],
     ['قرآن وتلاوات',(LIB.quran||[]).slice(0,10).map(x=>x.id),'#/cat/quran'],
@@ -203,6 +206,21 @@ function viewCat(key,params){
   if(key==='series'){
     app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>مسلسلات</h1><p>${SERIES.length} مسلسل — حلقات كاملة</p>`}));
     const g=el('div','pgrid'); SERIES.forEach(s=>g.appendChild(posterSeries(s))); app.appendChild(g); return;
+  }
+  if(key==='salman'){
+    const sl=(LIB.salman||[]);
+    app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>الشيخ أحمد سلمان</h1><p>${sl.length} محاضرة ومحاورة ومناظرة — الأحدث أولاً · من قناته الرسمية</p>`}));
+    if(sl[0]){
+      const s0=sl[0], sp=el('section','spot');
+      sp.innerHTML=`<img alt="" src="${thumb(s0.id,'maxresdefault.jpg')}"><div class="sv"></div>
+        <div class="sb"><div class="sk">أحدث محاضرة</div><h2>${esc(s0.t)}</h2>
+        <div class="tags"><span class="tag hot">محاضرة</span>${s0.d?`<span class="tag">${esc(s0.d)}</span>`:''}<span class="tag">القناة الرسمية</span></div>
+        <button class="play" type="button">شاهد الآن</button></div>`;
+      const si=sp.querySelector('img'); si.onerror=function(){this.onerror=null;this.src=thumb(s0.id);};
+      sp.querySelector('.play').onclick=()=>play(s0.id);
+      app.appendChild(sp);
+    }
+    const g=el('div','pgrid'); sl.forEach(x=>g.appendChild(posterTalk(x))); app.appendChild(g); return;
   }
   if(key==='films'){
     const fl=(LIB.films||[]);
@@ -345,6 +363,7 @@ function viewMore(){
     ['#/cat/programs','برامج','برامج وحوارات من فدك'],
     ['#/cat/mervat','د. ميرفت عمد','محاضرات من عليون'],
     ['#/cat/researchers','باحثين ومحاضرين','باحثون لا مراجع دينية'],
+    ['#/cat/salman','الشيخ أحمد سلمان','محاضرات ومناظرات'],
     ['#/cat/marja','المرجعية','الموقع الرسمي للمكتب'],
     ['#/cat/archive','بث سابق','أرشيف القنوات'],
     ['#/favs','المفضلة','ما حفظته للرجوع إليه'],
