@@ -127,6 +127,7 @@ function posterEl(id,title,badge,dur,onClick){
 }
 function posterFilm(it){ return posterEl(it.id, it.t, 'فيلم', it.d||'', ()=>play(it.id)); }
 function posterTalk(it){ return posterEl(it.id, it.t, 'محاضرة', it.d||'', ()=>play(it.id)); }
+function posterPoem(it){ return posterEl(it.id, it.t, 'قصيدة', it.d||'', ()=>play(it.id)); }
 function pickHero(list,prefer){
   const dsec2=x=>{const p=(x.d||'0:00').split(':').map(Number);return p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+(p[1]||0);};
   const pool=prefer?list.filter(x=>prefer.test(x.t||'')):[];
@@ -434,7 +435,7 @@ function viewReciter(k){
     const s0=list[0];
     app.appendChild(spotlightEl(s0,{kick:'الأحدث',tags:[s0.d,r.name]}));
   }
-  const g=pagedGrid(list,posterTalk);
+  const g=pagedGrid(list,posterPoem);
   [...g.querySelectorAll('img')].slice(0,12).forEach(i=>{i.loading='eager';});
   othersRail('بقية الرواديد','#/cat/reciters',RECITERS.filter(x=>x.k!==k).slice(0,14).map(reciterCard));
 }
