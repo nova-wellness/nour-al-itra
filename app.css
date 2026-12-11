@@ -277,3 +277,8 @@ html[data-theme="light"] .install-sheet{background:#fff}
 .spot .play{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border-radius:999px;border:0;background:linear-gradient(90deg,var(--gold),#c8912b);color:#1a1206;font-family:inherit;font-weight:800;font-size:14px}
 @media(min-width:560px){.pgrid{grid-template-columns:repeat(3,1fr)}.poster{width:172px}}
 @media(min-width:860px){.pgrid{grid-template-columns:repeat(5,1fr)}}
+
+.poster{background:linear-gradient(150deg,#17203a,#0b0e15 55%,#1c1509)}
+.poster .pfall{position:absolute;inset:0;display:grid;place-items:center;font-size:58px;font-weight:800;
+  color:rgba(233,185,73,.5);background:radial-gradient(circle at 50% 38%,rgba(233,185,73,.16),transparent 62%)}
+.poster .pfall::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 14px,rgba(233,185,73,.035) 14px 15px)}

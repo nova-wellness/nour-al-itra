@@ -81,7 +81,18 @@ function posterEl(id,title,badge,dur,onClick){
     <span class="pb${badge==='مسلسل'?' ser':''}">${esc(badge)}</span>${dur?`<span class="pm">${esc(dur)}</span>`:''}
     <div class="pl"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></div>
     <div class="pt">${esc(title)}</div>`;
-  const img=a.querySelector('img'); img.onerror=function(){this.onerror=null;this.src=thumb(id);};
+  const img=a.querySelector('img');
+  const chain=['maxresdefault','hqdefault','mqdefault']; let ci=0;
+  img.onerror=function(){
+    ci++;
+    if(ci<chain.length){ this.src=thumb(id,chain[ci]); return; }
+    this.style.display='none';
+    if(!a.querySelector('.pfall')){
+      const f=document.createElement('div'); f.className='pfall';
+      f.textContent=(title||' ').trim().charAt(0);
+      a.insertBefore(f,a.firstChild);
+    }
+  };
   a.onclick=onClick;
   return a;
 }
@@ -337,6 +348,7 @@ function viewReciter(k){
     app.appendChild(sp);
   }
   const g=el('div','pgrid'); list.forEach(x=>g.appendChild(posterTalk(x))); app.appendChild(g);
+  [...g.querySelectorAll('img')].slice(0,12).forEach(i=>{i.loading='eager';});
 }
 
 function viewSeries(id){
