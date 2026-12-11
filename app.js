@@ -260,12 +260,13 @@ function openLive(c){
   player.classList.remove('hide'); document.body.style.overflow='hidden';
   const fr=$('#player-frame');
   const cid=c.handle.replace('@','');
-  fr.src=`https://www.youtube-nocookie.com/embed/live_stream?channel=&hl=ar`;
-  fr.src=`https://www.youtube-nocookie.com/embed/live_stream?channel=${encodeURIComponent(cid)}&hl=ar`;
+  const ytId=c.live||'';
+  if(ytId){fr.style.display='';fr.src=`https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0&hl=ar`;}
+  else{fr.style.display='none';fr.removeAttribute('src');}
   $('#player-title').textContent='بث مباشر';
   $('#player-name').textContent=c.name;
-  $('#player-sub').textContent='بث القناة الرسمية على يوتيوب';
-  $('#btn-yt').href='https://www.youtube.com/'+c.handle+'/live';
+  $('#player-sub').textContent=ytId?'بث القناة الرسمية على يوتيوب — لو ظهر «الفيديو غير متوفر» افتحه من الزر بالأسفل':'القناة غير مباشرة الآن — افتح صفحة القناة على يوتيوب';
+  $('#btn-yt').href=ytId?'https://www.youtube.com/watch?v='+ytId:'https://www.youtube.com/'+c.handle+'/live';
   $('#btn-fav').style.display='none'; $('#btn-next').classList.add('hide');
   $('#player-eps').innerHTML='';
   current=null;
