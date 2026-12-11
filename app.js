@@ -501,6 +501,24 @@ function viewGallery(){
   }
   paint('الكل');
 }
+
+function nativeVersion(){
+  try{ return (window.NourNative && window.NourNative.version) ? String(window.NourNative.version()) : ''; }catch(e){ return ''; }
+}
+function versionLine(){
+  const v=nativeVersion();
+  return v ? ('نسخة الأندرويد '+v) : 'نسخة المتصفح — تتحدث تلقائيًا';
+}
+function checkUpdate(){
+  fetch('version.json?t='+Date.now(),{cache:'no-store'})
+    .then(r=>r.json())
+    .then(j=>{
+      const cur=nativeVersion();
+      if(cur && j && j.apk && String(j.apk)!==cur){ location.href='install.html'; return; }
+      alert('التطبيق محدّث · '+versionLine());
+    })
+    .catch(()=>{ alert('تعذّر التحقق من التحديث، جرّب بعدين'); });
+}
 function viewMore(){
   clear();
   app.appendChild(Object.assign(el('div','page-head'),{innerHTML:'<h1>المزيد</h1><p>أقسام وإعدادات</p>'}));
@@ -526,6 +544,8 @@ function viewMore(){
   rows.forEach(([href,t,s])=>{const a=el('a','',`<div>${esc(t)}<div class="muted">${esc(s)}</div></div><div>‹</div>`); a.href=href; list.appendChild(a);});
   const theme=el('button','',`<div>المظهر<div class="muted">اختر ثيم التطبيق</div></div><div>‹</div>`);
   theme.type='button'; theme.onclick=themeSheet; list.appendChild(theme);
+  const upd=el('button','',`<div>تحديث التطبيق<div class="muted">${esc(versionLine())}</div></div><div>›</div>`);
+  upd.type='button'; upd.onclick=checkUpdate; list.appendChild(upd);
   const b1=el('button','','<div>مشاركة التطبيق<div class="muted">أرسل الرابط لمن تحب</div></div><div>›</div>');
   b1.type='button'; b1.onclick=shareApp; list.appendChild(b1);
   app.appendChild(list);
