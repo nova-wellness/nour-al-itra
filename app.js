@@ -3,6 +3,7 @@
 const LIB = window.LIB || {};
 const SCHOLARS = LIB.scholars || [];
 const RECITERS = LIB.reciters || [];
+const SHRINE = LIB.shrine || [];
 let PCOUNT=0;
 const dsec=d=>{const p=String(d||'').split(':').map(Number);return p.length===3?p[0]*3600+p[1]*60+p[2]:(p.length===2?p[0]*60+p[1]:0);};
 const CONTACT_WA = '201008615980';
@@ -54,6 +55,7 @@ CATKEYS.forEach(c=>{
 });
 (LIB.series||[]).forEach(s=>{ (s.eps||[]).forEach(e=>{e.t=cleanTxt(e.t);}); s.eps=(s.eps||[]).filter(e=>e.t); });
 ['films','series','kids','programs','mervat','researchers','poems','iran','docs','duas','lectures','quran','archive','adhan','new','marja'].forEach(c=>(LIB[c]||[]).forEach(it=>addItem(it,c)));
+(LIB.shrine||[]).forEach(it=>addItem(it,'shrine'));
 SCHOLARS.forEach(sch=>(LIB[sch.key]||[]).forEach(it=>addItem(it,'scholar-'+sch.key,{scholar:sch.key})));
 (LIB.series||[]).forEach(s=>(s.eps||[]).forEach(e=>addItem({id:e.id,t:e.t,ch:s.ch,d:e.d},'series',{seriesId:s.id,n:e.n})));
 const TOTAL=Object.keys(IDX).length;
@@ -278,6 +280,7 @@ function viewHome(){
     ['علماء ومحاضرين',SCHOLARS.map(sch=>scholarCard(sch)),'#/cat/scholars','cinema'],
     ['أحدث المحاضرات',SCHOLARS.flatMap(sch=>(LIB[sch.key]||[]).slice(0,5).map(x=>posterTalk(x))).slice(0,14),'#/cat/scholars','cinema'],
     ['رواديد',RECITERS.slice(0,14).map(r=>reciterCard(r)),'#/cat/reciters','cinema'],
+    ['العتبة الحسينية المقدسة',SHRINE.slice(0,14).map(x=>posterShrine(x)),'#/shrine','cinema'],
     ['محرم في النجف',(LIB.najaf||[]).slice(0,14).map(x=>posterTalk(x)),'#/cat/najaf','cinema'],
     ['قصائد ولطميات',(LIB.poems||[]).slice(0,14).map(x=>x.id),'#/cat/poems'],
     ['أدعية وزيارات',(LIB.duas||[]).slice(0,12).map(x=>x.id),'#/cat/duas'],
@@ -440,6 +443,19 @@ function viewReciter(k){
   othersRail('بقية الرواديد','#/cat/reciters',RECITERS.filter(x=>x.k!==k).slice(0,14).map(reciterCard));
 }
 
+function posterShrine(it){ return posterEl(it.id, it.t, 'العتبة الحسينية', it.d||'', ()=>play(it.id)); }
+function viewShrine(){
+  clear();
+  app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>العتبة الحسينية المقدسة</h1><p>${SHRINE.length} مادة — القناة الرسمية للعتبة الحسينية المقدسة</p>`}));
+  if(SHRINE.length){
+    const s0=SHRINE[0];
+    app.appendChild(spotlightEl(s0,{kick:'الأحدث من العتبة',tags:[s0.d,'العتبة الحسينية المقدسة']}));
+  }
+  if(!SHRINE.length){ app.appendChild(el('div','empty','القسم قيد التحديث.')); return; }
+  const g=pagedGrid(SHRINE,posterShrine);
+  [...g.querySelectorAll('img')].slice(0,12).forEach(i=>{i.loading='eager';});
+}
+
 function viewSeries(id){
   const s=SERIES.find(x=>x.id===id); clear();
   if(!s){location.hash='#/cat/series'; return;}
@@ -498,6 +514,8 @@ function viewIndex(){
   });
   const lv=el('a','',`<div>بث مباشر<div class="muted">القنوات الرسمية</div></div><div class="cnt">${LIVE.length}</div>`);
   lv.href='#/live'; list.appendChild(lv);
+  const sh=el('a','',`<div>العتبة الحسينية المقدسة<div class="muted">القناة الرسمية للعتبة</div></div><div class="cnt">${SHRINE.length}</div>`);
+  sh.href='#/shrine'; list.appendChild(sh);
   app.appendChild(list);
   const rec=topReciters(60);
   if(rec.length){
@@ -572,6 +590,7 @@ function viewMore(){
     ['#/cat/programs','برامج','برامج وحوارات من فدك'],
     ['#/cat/mervat','د. ميرفت عمد','محاضرات من عليون'],
     ['#/cat/researchers','باحثين ومحاضرين','باحثون لا مراجع دينية'],
+    ['#/shrine','العتبة الحسينية المقدسة','القناة الرسمية للعتبة'],
     ['#/cat/scholars','علماء ومحاضرين','محاضرات ومناظرات لكل عالم'],
     ['#/cat/reciters','رواديد','لطميات وقصائد لكل رادود'],
     ['#/cat/najaf','محرم في النجف','مواكب وتغطيات ومجالس'],
@@ -773,6 +792,7 @@ function route(){
   if(parts[0]==='series') return viewSeries(parts[1]);
   if(parts[0]==='scholar') return viewScholar(parts[1]);
   if(parts[0]==='reciter') return viewReciter(parts[1]);
+  if(parts[0]==='shrine') return viewShrine();
   if(parts[0]==='live') return viewLive();
   if(parts[0]==='index') return viewIndex();
   if(parts[0]==='favs') return viewFavs();
