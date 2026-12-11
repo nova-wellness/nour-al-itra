@@ -12,6 +12,7 @@ const CATS = {
   researchers:{title:'باحثين ومحاضرين', sub:'باحثون ومحاضرون وليسوا مراجع دينية — المصدر باسم كل واحد'},
   scholars:{title:'علماء ومحاضرين', sub:'لكل عالم صفحته — محاضرات ومناظرات من قنواتهم الرسمية'},
   reciters:{title:'رواديد', sub:'لكل رادود صفحته — لطميات وقصائد من قناته'},
+  najaf:{title:'محرم في النجف', sub:'مواكب وتغطيات ومجالس من النجف الأشرف'},
   marja:{title:'المرجعية', sub:'الموقع الرسمي لمكتب سماحة السيد السيستاني'},
   poems:{title:'قصائد ولطميات', sub:'من القنوات الرسمية للرواديد'},
   duas:{title:'أدعية وزيارات', sub:'أدعية وزيارات بصوت القراء'},
@@ -22,7 +23,7 @@ const CATS = {
   iran:{title:'رواديد إيران', sub:'لطميات ومدائح من أشهر مداحي إيران — من قنواتهم الرسمية'},
   docs:{title:'وثائقيات', sub:'أفلام وثائقية من العتبة العباسية المقدسة'}
 };
-const ORDER=['films','series','programs','mervat','researchers','scholars','reciters','poems','iran','docs','duas','lectures','quran','adhan','archive','marja'];
+const ORDER=['films','series','programs','mervat','researchers','scholars','reciters','najaf','poems','iran','docs','duas','lectures','quran','adhan','archive','marja'];
 const STORE={fav:'ni_favs',hist:'ni_hist',theme:'ni_theme'};
 
 const $=(s,r)=>(r||document).querySelector(s);
@@ -205,6 +206,7 @@ function viewHome(){
     ['علماء ومحاضرين',SCHOLARS.map(sch=>scholarCard(sch)),'#/cat/scholars','cinema'],
     ['أحدث المحاضرات',SCHOLARS.flatMap(sch=>(LIB[sch.key]||[]).slice(0,5).map(x=>posterTalk(x))).slice(0,14),'#/cat/scholars','cinema'],
     ['رواديد',RECITERS.slice(0,14).map(r=>reciterCard(r)),'#/cat/reciters','cinema'],
+    ['محرم في النجف',(LIB.najaf||[]).slice(0,14).map(x=>posterTalk(x)),'#/cat/najaf','cinema'],
     ['قصائد ولطميات',(LIB.poems||[]).slice(0,14).map(x=>x.id),'#/cat/poems'],
     ['أدعية وزيارات',(LIB.duas||[]).slice(0,12).map(x=>x.id),'#/cat/duas'],
     ['قرآن وتلاوات',(LIB.quran||[]).slice(0,10).map(x=>x.id),'#/cat/quran'],
@@ -251,6 +253,30 @@ function viewCat(key,params){
   if(key==='series'){
     app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>مسلسلات</h1><p>${SERIES.length} مسلسل — حلقات كاملة</p>`}));
     const g=el('div','pgrid'); SERIES.forEach(s=>g.appendChild(posterSeries(s))); app.appendChild(g); return;
+  }
+  if(key==='najaf'){
+    const nl=(LIB.najaf||[]);
+    app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>محرم في النجف</h1><p>${nl.length} مادة — مواكب وتغطيات ومجالس من النجف الأشرف</p>`}));
+    if(nl[0]){
+      const s0=nl[0], sp=el('section','spot');
+      sp.innerHTML=`<img alt="" src="${thumb(s0.id,'maxresdefault.jpg')}"><div class="sv"></div>
+        <div class="sb"><div class="sk">من النجف الأشرف</div><h2>${esc(s0.t)}</h2>
+        <div class="tags">${s0.d?`<span class="tag">${esc(s0.d)}</span>`:''}<span class="tag">${esc(s0.ch||'')}</span></div>
+        <button class="play" type="button">شاهد الآن</button></div>`;
+      const si=sp.querySelector('img'); si.onerror=function(){this.onerror=null;this.src=thumb(s0.id);};
+      sp.querySelector('.play').onclick=()=>play(s0.id);
+      app.appendChild(sp);
+    }
+    const groups=['عاشوراء','الأربعين','مواكب وتعازي','شهر محرم','مجالس وتغطيات'];
+    groups.forEach(g=>{
+      const list=nl.filter(x=>x.o===g);
+      if(!list.length) return;
+      const sec=el('section','section');
+      sec.appendChild(Object.assign(el('div','section-head'),{innerHTML:`<h2><span></span>${g}</h2>`}));
+      const r=el('div','cinema'); list.slice(0,20).forEach(x=>r.appendChild(posterTalk(x)));
+      sec.appendChild(r); app.appendChild(sec);
+    });
+    return;
   }
   if(key==='reciters'){
     app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>رواديد</h1><p>${RECITERS.length} رادود — لكل واحد صفحته</p>`}));
@@ -433,6 +459,7 @@ function viewMore(){
     ['#/cat/researchers','باحثين ومحاضرين','باحثون لا مراجع دينية'],
     ['#/cat/scholars','علماء ومحاضرين','محاضرات ومناظرات لكل عالم'],
     ['#/cat/reciters','رواديد','لطميات وقصائد لكل رادود'],
+    ['#/cat/najaf','محرم في النجف','مواكب وتغطيات ومجالس'],
     ['#/cat/marja','المرجعية','الموقع الرسمي للمكتب'],
     ['#/cat/archive','بث سابق','أرشيف القنوات'],
     ['#/favs','المفضلة','ما حفظته للرجوع إليه'],
