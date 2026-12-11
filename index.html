@@ -31,6 +31,8 @@
   <h1>نور العترة</h1>
   <p>أفلام · مسلسلات · قصائد · أدعية</p>
   <div class="splash-bar"><i></i></div>
+  <p id="splash-msg" style="margin-top:14px;font-size:14px;color:#d9c48c;max-width:78%;line-height:1.7"></p>
+  <button id="splash-retry" type="button" style="display:none;margin-top:14px;padding:10px 22px;border-radius:999px;border:1px solid #c8912b;background:#1b1508;color:#f0d79b;font-family:inherit;font-size:15px">إعادة المحاولة</button>
 </div>
 
 <header class="topbar">
@@ -104,5 +106,26 @@
 
 <script src="data.js"></script>
 <script src="app.js"></script>
+<script>
+(function(){
+  var booted=false;
+  window.__booted=function(){booted=true;};
+  function fail(msg){
+    if(booted) return;
+    var s=document.getElementById('splash'); if(!s) return;
+    s.classList.remove('gone'); s.style.display='flex'; s.style.opacity='1';
+    var m=document.getElementById('splash-msg'); if(m) m.textContent=msg;
+    var b=document.getElementById('splash-retry'); if(b) b.style.display='inline-block';
+    var bar=document.querySelector('.splash-bar'); if(bar) bar.style.display='none';
+  }
+  window.addEventListener('error',function(){fail('حصل خطأ أثناء التحميل.');});
+  window.addEventListener('unhandledrejection',function(){fail('حصل خطأ أثناء التحميل.');});
+  setTimeout(function(){fail('التحميل بياخد وقت أطول من المعتاد.');},12000);
+  document.addEventListener('DOMContentLoaded',function(){
+    var b=document.getElementById('splash-retry');
+    if(b) b.addEventListener('click',function(){location.reload();});
+  });
+})();
+</script>
 </body>
 </html>

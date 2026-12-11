@@ -4,6 +4,7 @@ const LIB = window.LIB || {};
 const CONTACT_WA = '201008615980';
 const CATS = {
   films:{title:'أفلام', sub:'أفلام سينمائية عن أهل البيت والأنبياء، مدبلجة للعربية'},
+  series:{title:'مسلسلات', sub:'مسلسلات كاملة عن أهل البيت وسيرتهم'},
   programs:{title:'برامج', sub:'برامج وحوارات من قناة فدك للإعلام'},
   mervat:{title:'د. ميرفت عمد', sub:'محاضرات في العقيدة والفلسفة — من منصة عليون'},
   researchers:{title:'باحثين ومحاضرين', sub:'باحثون ومحاضرون وليسوا مراجع دينية — المصدر باسم كل واحد'},
@@ -17,7 +18,7 @@ const CATS = {
   iran:{title:'رواديد إيران', sub:'لطميات ومدائح من أشهر مداحي إيران — من قنواتهم الرسمية'},
   docs:{title:'وثائقيات', sub:'أفلام وثائقية من العتبة العباسية المقدسة'}
 };
-const ORDER=['films','programs','mervat','researchers','poems','iran','docs','duas','lectures','quran','adhan','archive','marja'];
+const ORDER=['films','series','programs','mervat','researchers','poems','iran','docs','duas','lectures','quran','adhan','archive','marja'];
 const STORE={fav:'ni_favs',hist:'ni_hist',theme:'ni_theme'};
 
 const $=(s,r)=>(r||document).querySelector(s);
@@ -35,7 +36,7 @@ function addItem(it,cat,extra){
   IDX[it.id]=Object.assign({id:it.id,t:it.t,ch:it.ch,d:it.d||'',url:it.url||'',cat:cat},extra||{});
   (BYCAT[cat]=BYCAT[cat]||[]).push(it.id);
 }
-['films','programs','mervat','researchers','poems','iran','docs','duas','lectures','quran','archive','adhan','new','marja'].forEach(c=>(LIB[c]||[]).forEach(it=>addItem(it,c)));
+['films','series','programs','mervat','researchers','poems','iran','docs','duas','lectures','quran','archive','adhan','new','marja'].forEach(c=>(LIB[c]||[]).forEach(it=>addItem(it,c)));
 (LIB.series||[]).forEach(s=>(s.eps||[]).forEach(e=>addItem({id:e.id,t:e.t,ch:s.ch,d:e.d},'series',{seriesId:s.id,n:e.n})));
 const TOTAL=Object.keys(IDX).length;
 const SERIES=LIB.series||[];
@@ -546,4 +547,5 @@ const sp=$('#splash');
 if(sp&&/nosplash/.test(location.search)){sp.classList.add('gone'); sp.style.display='none';}
 setTimeout(()=>{if(sp) sp.classList.add('gone');},1500);
 route();
+if(window.__booted) window.__booted();
 })();
