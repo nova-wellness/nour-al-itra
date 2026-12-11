@@ -802,3 +802,43 @@ function adLead(){
   const b=document.getElementById('btn-adslot');
   if(b) b.addEventListener('click',function(){ window.open(adLead(),'_blank','noopener'); });
 })();
+
+/* Live paid ads: pick one per session, weighted by the ad's own weight. */
+const SB_URL='https://vnverkhhlafpcwhrdmgz.supabase.co';
+const SB_KEY='sb_publishable_ftpxafqY8hJyiBDuL0ycog_VI8otmmW';
+function adPick(ads){
+  const pool=[];
+  ads.forEach(function(a){ const w=Math.max(1,Math.min(10,parseInt(a.weight||1,10))); for(let i=0;i<w;i++) pool.push(a); });
+  if(!pool.length) return null;
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+async function loadAdSlot(){
+  const slot=document.getElementById('adslot');
+  if(!slot) return;
+  try{
+    let cached=null;
+    try{ cached=JSON.parse(sessionStorage.getItem('adpick')||'null'); }catch(e){}
+    if(cached && cached.ends_at && new Date(cached.ends_at)>new Date()){ renderAd(cached); return; }
+    const now=new Date().toISOString();
+    const r=await fetch(SB_URL+'/rest/v1/ads?select=id,title,advertiser,image_url,link_url,ends_at,weight&active=eq.true&starts_at=lte.'+now+'&ends_at=gt.'+now,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
+    if(!r.ok) return;
+    const ads=await r.json();
+    const pick=adPick(Array.isArray(ads)?ads:[]);
+    if(pick){ try{ sessionStorage.setItem('adpick',JSON.stringify(pick)); }catch(e){} renderAd(pick); }
+  }catch(e){}
+}
+function renderAd(a){
+  const slot=document.getElementById('adslot');
+  if(!slot||!a) return;
+  const inner=slot.querySelector('.adslot-in');
+  if(!inner) return;
+  const media=a.image_url?'<img src="'+a.image_url+'" alt="" style="width:100%;border-radius:12px;margin-bottom:10px">':'';
+  const head=a.title?'<div class="adslot-t">'+a.title+'</div>':'';
+  const sub=a.advertiser?'<div class="adslot-s">'+a.advertiser+'</div>':'';
+  const act=a.link_url?'<button class="adslot-b" type="button">اعرف أكثر</button>':'';
+  inner.innerHTML='<div class="adslot-k">إعلان</div>'+media+head+sub+act;
+  const btn=inner.querySelector('.adslot-b');
+  if(btn&&a.link_url) btn.addEventListener('click',function(){ window.open(a.link_url,'_blank','noopener'); });
+}
+document.addEventListener('DOMContentLoaded',loadAdSlot);
+if(document.readyState!=='loading') loadAdSlot();
