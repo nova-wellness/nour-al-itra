@@ -1,4 +1,4 @@
-const CACHE="nour-alitra-v42";
+const CACHE="nour-alitra-v43";
 const SHELL=['./','index.html','app.css','app.js','data.js','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();});
 self.addEventListener('activate',e=>{

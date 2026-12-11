@@ -235,14 +235,17 @@ html[data-theme="maroon"]{--bg:#14060A;--bg2:#1C0910;--card:#251016;--card2:#301
   --line:rgba(240,196,99,.22);--text:#FBF1E9;--muted:#C4A79F;
   --glow1:rgba(176,27,46,.30);--glow2:rgba(240,196,99,.14)}
 html[data-theme="light"]{--bg:#F6F2E8;--bg2:#FFFFFF;--card:#FFFFFF;--card2:#FBF7EE;
-  --gold:#A8761C;--gold2:#8A5F12;--crimson:#9B2233;--line:rgba(168,118,28,.22);--text:#1C1A16;--muted:#6E6656;
+  --gold:#A8761C;--gold2:#7A5310;--crimson:#9B2233;--line:rgba(168,118,28,.22);--text:#1C1A16;--muted:#5E5748;
   --glow1:rgba(176,27,46,.10);--glow2:rgba(233,185,73,.18);
   --shadow:0 12px 30px rgba(60,45,20,.12)}
 html[data-theme="light"] body{background:radial-gradient(900px 420px at 85% -8%,var(--glow1),transparent 62%),
   radial-gradient(800px 420px at 8% 4%,var(--glow2),transparent 60%),var(--bg)}
 html[data-theme="light"] .topbar{background:linear-gradient(180deg,rgba(246,242,232,.96),rgba(246,242,232,.6) 80%,transparent)}
 html[data-theme="light"] .card,html[data-theme="light"] .more-list a,html[data-theme="light"] .more-list button{background:#fff}
-html[data-theme="light"] .brand-txt small{color:#fff}
+html[data-theme="light"] .brand-txt small{color:var(--muted)}
+html[data-theme="light"] .cnt{color:#7A5310}
+html[data-theme="light"] .appfoot .credit{color:#7A5310}
+html[data-theme="light"] .tabbar a.active{color:#7A5310}
 html[data-theme="light"] .install-sheet{background:#fff}
 
 .appfoot{padding:22px 16px 12px;text-align:center;display:flex;flex-direction:column;gap:6px}
