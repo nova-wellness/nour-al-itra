@@ -3,6 +3,7 @@
 const LIB = window.LIB || {};
 const SCHOLARS = LIB.scholars || [];
 const RECITERS = LIB.reciters || [];
+let PCOUNT=0;
 const dsec=d=>{const p=String(d||'').split(':').map(Number);return p.length===3?p[0]*3600+p[1]*60+p[2]:(p.length===2?p[0]*60+p[1]:0);};
 const CONTACT_WA = '201008615980';
 const CATS = {
@@ -79,7 +80,8 @@ function seriesCard(s){
 }
 function posterEl(id,title,badge,dur,onClick){
   const a=el('div','poster');
-  a.innerHTML=`<img loading="lazy" alt="" src="${thumb(id,'maxresdefault.jpg')}"><div class="pv"></div>
+  const eager=PCOUNT<8; PCOUNT++;
+  a.innerHTML=`<img loading="${eager?'eager':'lazy'}" alt="" src="${thumb(id,'mqdefault.jpg')}"><div class="pv"></div>
     <span class="pb${badge==='مسلسل'?' ser':''}">${esc(badge)}</span>${dur?`<span class="pm">${esc(dur)}</span>`:''}
     <div class="pl"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></div>
     <div class="pt">${esc(title)}</div>`;
@@ -95,6 +97,9 @@ function posterEl(id,title,badge,dur,onClick){
       a.insertBefore(f,a.firstChild);
     }
   };
+  const hi=new Image();
+  hi.onload=function(){ if(hi.naturalWidth>=640 && img.src!==hi.src){ img.src=hi.src; } };
+  hi.src=thumb(id,'maxresdefault.jpg');
   a.onclick=onClick;
   return a;
 }
@@ -135,7 +140,7 @@ function sectionHead(title,moreHref){const d=el('div','section-head'); d.innerHT
 
 /* ---------- views ---------- */
 const app=$('#app');
-function clear(){app.innerHTML='';}
+function clear(){app.innerHTML='';PCOUNT=0;}
 
 function installCard(){
   const wrap=el('div','ib-wrap');
