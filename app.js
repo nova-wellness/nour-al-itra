@@ -614,10 +614,15 @@ function play(id){
   const rel=$('#player-related');
   if(rel){
     rel.innerHTML='';
-    const pool=(LIB[it.cat]||[]).filter(x=>x.id!==id);
+    let pool=(LIB[it.cat]||[]).slice();
+    if(!pool.length){
+      Object.keys(LIB).forEach(k=>{ if(Array.isArray(LIB[k])) pool=pool.concat(LIB[k]); });
+    }
+    pool=pool.filter(x=>x&&x.id&&x.id!==id);
     const same=pool.filter(x=>it.ch&&x.ch===it.ch);
     const rest=pool.filter(x=>!it.ch||x.ch!==it.ch);
-    const pick=same.concat(rest).slice(0,14);
+    const seen={}; const pick=[];
+    same.concat(rest).forEach(x=>{ if(!seen[x.id]&&pick.length<14){seen[x.id]=1;pick.push(x);} });
     pick.forEach(x=>rel.appendChild(posterEl(x.id,x.t,it.ch===x.ch?'نفس القناة':'مقترح',x.d||'',()=>play(x.id))));
   }
   const hist=load(STORE.hist,[]).filter(h=>h.id!==id);
