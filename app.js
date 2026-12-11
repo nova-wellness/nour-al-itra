@@ -233,6 +233,7 @@ function viewHome(){
     ['أفلام',(LIB.films||[]).slice(0,16).map(x=>posterFilm(x)),'#/cat/films','cinema'],
     ['مسلسلات',SERIES.map(s=>posterSeries(s)),'#/cat/series','cinema'],
     ['أطفال وقصص',(LIB.kids||[]).slice(0,14).map(x=>posterEl(x.id,x.t,'كرتون',x.d||'',()=>play(x.id))),'#/cat/kids','cinema'],
+    ['معرض الصور',(window.GALLERY||[]).map(g=>galleryCard(g)),'#/gallery'],
     ['علماء ومحاضرين',SCHOLARS.map(sch=>scholarCard(sch)),'#/cat/scholars','cinema'],
     ['أحدث المحاضرات',SCHOLARS.flatMap(sch=>(LIB[sch.key]||[]).slice(0,5).map(x=>posterTalk(x))).slice(0,14),'#/cat/scholars','cinema'],
     ['رواديد',RECITERS.slice(0,14).map(r=>reciterCard(r)),'#/cat/reciters','cinema'],
@@ -466,6 +467,40 @@ function viewIndex(){
   }
 }
 
+
+/* ---------- gallery ---------- */
+function galleryCard(g){
+  const a=el('div','gal-card');
+  a.innerHTML=`<img loading="lazy" alt="" src="gallery/${g.f}.jpg"><div class="gal-t">${esc(g.t)}</div>`;
+  a.onclick=()=>openLightbox(g);
+  return a;
+}
+function openLightbox(g){
+  const ov=el('div','lightbox');
+  ov.innerHTML=`<img alt="" src="gallery/${g.f}.jpg"><div class="lb-bar"><div>${esc(g.t)}</div><button class="lb-x" type="button">إغلاق</button></div>`;
+  document.body.appendChild(ov);
+  const close=()=>{ov.remove(); document.body.style.overflow='';};
+  ov.querySelector('.lb-x').onclick=close;
+  ov.onclick=(e)=>{ if(e.target===ov) close(); };
+  document.body.style.overflow='hidden';
+}
+function viewGallery(){
+  clear();
+  const G=window.GALLERY||[];
+  app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>معرض الصور</h1><p>${G.length} صورة — مشاهد وزخارف وخط</p>`}));
+  const albums=[]; G.forEach(g=>{ if(albums.indexOf(g.a)<0) albums.push(g.a); });
+  const f=el('div','filters');
+  const mk=(name)=>{ const b=el('button','',esc(name)); b.type='button'; b.onclick=()=>{ [...f.querySelectorAll('button')].forEach(x=>x.classList.remove('on')); b.classList.add('on'); paint(name); }; f.appendChild(b); return b; };
+  const all=mk('الكل'); all.classList.add('on');
+  albums.forEach(a=>mk(a));
+  app.appendChild(f);
+  const g=el('div','gal-grid'); app.appendChild(g);
+  function paint(name){
+    g.innerHTML='';
+    G.filter(x=>name==='الكل'||x.a===name).forEach(x=>g.appendChild(galleryCard(x)));
+  }
+  paint('الكل');
+}
 function viewMore(){
   clear();
   app.appendChild(Object.assign(el('div','page-head'),{innerHTML:'<h1>المزيد</h1><p>أقسام وإعدادات</p>'}));
@@ -483,6 +518,7 @@ function viewMore(){
     ['#/cat/najaf','محرم في النجف','مواكب وتغطيات ومجالس'],
     ['#/cat/marja','المرجعية','الموقع الرسمي للمكتب'],
     ['#/cat/archive','بث سابق','أرشيف القنوات'],
+    ['#/gallery','معرض الصور','مشاهد وزخارف وخط'],
     ['#/favs','المفضلة','ما حفظته للرجوع إليه'],
     ['#/about','عن التطبيق','المصادر وطريقة العمل']
   ];
@@ -662,6 +698,7 @@ function route(){
   if(parts[0]==='index') return viewIndex();
   if(parts[0]==='favs') return viewFavs();
   if(parts[0]==='about') return viewAbout();
+  if(parts[0]==='gallery') return viewGallery();
   return viewMore();
 }
 const _bb=document.getElementById('btn-back');
