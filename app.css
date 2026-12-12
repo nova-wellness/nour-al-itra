@@ -16,7 +16,7 @@ body{
     radial-gradient(1100px 520px at 85% -8%, var(--glow1), transparent 62%),
     radial-gradient(900px 480px at 8% 4%, var(--glow2), transparent 60%),
     var(--bg);
-  color:var(--text); font-family:var(--font-body,'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif);
+  color:var(--text); font-family:var(--font-body,'IBM Plex Sans Arabic','Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif);
   min-height:100vh; padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom,0px));
   -webkit-font-smoothing:antialiased;
 }
@@ -404,9 +404,9 @@ html[data-theme="light"] .more-list a,html[data-theme="light"] .more-list button
 
 
 /* ---------- font choice ---------- */
-html[data-font="tajawal"]{--font-body:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif}
-html[data-font="amiri"]{--font-body:'Amiri','Tajawal',system-ui,serif}
-html[data-font="aref"]{--font-body:'Aref Ruqaa','Tajawal',system-ui,serif}
+html[data-font="tajawal"]{--font-body:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;--font-display:'Tajawal',system-ui,sans-serif}
+html[data-font="amiri"]{--font-body:'Amiri','Tajawal',system-ui,serif;--font-display:'Amiri','Tajawal',serif}
+html[data-font="aref"]{--font-body:'Aref Ruqaa','Tajawal',system-ui,serif;--font-display:'Aref Ruqaa','Tajawal',serif}
 html[data-font="amiri"] body{letter-spacing:0;line-height:1.85}
 html[data-font="aref"] body{letter-spacing:0;line-height:1.95}
 html[data-font="aref"] .section-head h2,html[data-font="aref"] .page-head h1{line-height:1.7}
@@ -511,3 +511,22 @@ html[data-theme="light"] .pmt{background:rgba(255,255,255,.86);color:#2A2318}
 .ib-strip .ib-txt span{font-size:10.5px;color:var(--muted)}
 .ib-strip .ib-btn{padding:7px 14px;font-size:12px;flex:0 0 auto}
 .ib-strip .ib-x{flex:0 0 auto;width:22px;height:22px;border:0;background:none;color:var(--muted);font-size:18px;line-height:1;font-family:inherit;padding:0}
+
+
+/* ---------- type pairing: Reem Kufi for display, IBM Plex Sans Arabic for text ---------- */
+:root{--font-display:'Reem Kufi','IBM Plex Sans Arabic','Tajawal',system-ui,sans-serif}
+h1,h2,h3,.section-head h2,.page-head h1,.page-head h2,.brand-txt,.tabbar a,.spot h2,.spot .sk,
+.tile b,.font-pick,.installbar b,.ib-strip .ib-txt b,.welcome,.brand-sub,.btn,.chip{
+  font-family:var(--font-display,'Reem Kufi',system-ui,sans-serif);
+  letter-spacing:0;
+}
+.section-head h2{line-height:1.5}
+.page-head h1{line-height:1.45}
+.spot h2{line-height:1.45}
+.card h3{line-height:1.5}
+.poster .pt{line-height:1.6}
+.poster .pt:not(:last-child){bottom:34px}
+.tabbar a{line-height:1.35}
+.tile b{line-height:1.4}
+.livechip b{line-height:1.4}
+.card p,.pmt,.poster .pb,.poster .pm,.card .badge{letter-spacing:0}
