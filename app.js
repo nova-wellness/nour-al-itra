@@ -56,6 +56,39 @@ CATKEYS.forEach(c=>{
 (LIB.series||[]).forEach(s=>{ (s.eps||[]).forEach(e=>{e.t=cleanTxt(e.t);}); s.eps=(s.eps||[]).filter(e=>e.t); });
 ['films','series','kids','programs','mervat','researchers','poems','iran','docs','duas','lectures','quran','archive','adhan','new','marja'].forEach(c=>(LIB[c]||[]).forEach(it=>addItem(it,c)));
 (LIB.shrine||[]).forEach(it=>addItem(it,'shrine'));
+
+/* ---------- ordering: newest first, everywhere ----------
+   YouTube ids are assigned in upload order, so the id is a monotonic
+   recency key for every item we carry. Items without a usable id
+   (external links) sort last, in their original order. */
+function idRank(id){
+  if(!id||id.length<11) return -1;
+  let n=0;
+  for(let i=0;i<11;i++){
+    const c=id.charCodeAt(i);
+    let v;
+    if(c>=65&&c<=90) v=c-65;
+    else if(c>=97&&c<=122) v=c-97+26;
+    else if(c>=48&&c<=57) v=c-48+52;
+    else if(c===45) v=62;
+    else if(c===95) v=63;
+    else return -1;
+    n=n*64+v;
+  }
+  return n;
+}
+function byNewest(a,b){
+  const va=idRank(a&&a.id), vb=idRank(b&&b.id);
+  if(va<0&&vb<0) return 0;
+  if(va<0) return 1;
+  if(vb<0) return -1;
+  return vb-va;
+}
+['films','kids','programs','mervat','researchers','poems','iran','docs','duas','lectures','quran','archive','adhan','new','najaf','salman','maghribi','laami','shrine'].forEach(k=>{
+  if(Array.isArray(LIB[k])) LIB[k].sort(byNewest);
+});
+(LIB.series||[]).forEach(s=>{ s._r=Math.max(0,...(s.eps||[]).map(e=>idRank(e.id))); });
+(LIB.series||[]).sort((a,b)=>(b._r||0)-(a._r||0));
 SCHOLARS.forEach(sch=>(LIB[sch.key]||[]).forEach(it=>addItem(it,'scholar-'+sch.key,{scholar:sch.key})));
 (LIB.series||[]).forEach(s=>(s.eps||[]).forEach(e=>addItem({id:e.id,t:e.t,ch:s.ch,d:e.d},'series',{seriesId:s.id,n:e.n})));
 const TOTAL=Object.keys(IDX).length;
