@@ -57,6 +57,30 @@ CATKEYS.forEach(c=>{
 ['films','series','kids','programs','mervat','researchers','poems','iran','docs','duas','lectures','quran','archive','adhan','new','marja'].forEach(c=>(LIB[c]||[]).forEach(it=>addItem(it,c)));
 (LIB.shrine||[]).forEach(it=>addItem(it,'shrine'));
 
+/* ---------- promo filter ----------
+   Some channels mix fundraising and campaign uploads into their catalogue.
+   A charity ad in the middle of the latmiyas reads as clutter, so those
+   items are dropped from the poetry rails. The list is deliberately narrow:
+   campaign and donation language only, never a subject. Anything ambiguous
+   stays in. */
+const PROMO_WORDS=[
+ 'ramadan relief','zahra trust','fundrais','fund-rais','donat','donation','gofundme','patreon','paypal',
+ 'تبرع','تبرّع','تبرعات','تبرعكم','صدقاتكم','حملة تبرع','حملة خيرية','كفالة يتيم','كفالة الأيتام','sadaqah','charity','your donations','donations arrived',
+ 'اشترك في القناة','اشتركوا في القناة','تابعونا','تابعونا على','للتواصل','واتساب','whatsapp','تلجرام','تيليجرام','telegram',
+ 'رابط التبرع','رابط الحملة','حملة إغاثة','اغاثة','إغاثة'
+];
+function isPromo(t){
+  const x=String(t||'').toLowerCase();
+  return PROMO_WORDS.some(function(w){ return x.indexOf(w.toLowerCase())>=0; });
+}
+let PROMO_DROPPED=0;
+['poems','iran'].forEach(function(k){
+  if(!Array.isArray(LIB[k])) return;
+  const before=LIB[k].length;
+  LIB[k]=LIB[k].filter(function(it){ return !isPromo(it&&it.t); });
+  PROMO_DROPPED+=before-LIB[k].length;
+});
+
 /* ---------- ordering: newest first, everywhere ----------
    YouTube ids are assigned in upload order, so the id is a monotonic
    recency key for every item we carry. Items without a usable id
@@ -901,7 +925,19 @@ function viewHome2(){
   const st=el('section','section'); st.appendChild(sectionHead('تصفح بسرعة')); st.appendChild(tiles); app.appendChild(st);
   if(SHRINE.length){ const s=el('section','section'); s.appendChild(sectionHead('العتبة الحسينية المقدسة','#/shrine')); const r=el('div','cinema'); SHRINE.slice(0,12).forEach(function(x){r.appendChild(posterShrine(x));}); s.appendChild(r); app.appendChild(s); }
   const rec=topReciters(12);
-  if(rec.length){ const s=el('section','section'); s.appendChild(sectionHead('رواديد','#/cat/reciters')); const f=el('div','filters'); rec.forEach(function(r){const b=el('button','',esc(r.name)+' · '+r.n); b.type='button'; b.onclick=function(){location.hash='#/cat/poems?r='+encodeURIComponent(r.name);}; f.appendChild(b);}); s.appendChild(f); app.appendChild(s); }
+  if(rec.length){
+    const s=el('section','section'); s.appendChild(sectionHead('رواديد','#/cat/reciters'));
+    const f=el('div','recrow');
+    rec.forEach(function(r){
+      const first=(LIB.poems||[]).find(function(p){return p.ch===r.name;});
+      const b=el('button','recchip'); b.type='button';
+      b.innerHTML=(first?'<img class="av" loading="lazy" alt="" src="'+thumb(first.id,'mqdefault.jpg')+'">':'<span class="av av-empty"></span>')
+        +'<span class="recname">'+esc(r.name)+'</span>';
+      b.onclick=function(){location.hash='#/cat/poems?r='+encodeURIComponent(r.name);};
+      f.appendChild(b);
+    });
+    s.appendChild(f); app.appendChild(s);
+  }
   [['قصائد ولطميات','poems','#/cat/poems'],['محرم في النجف','najaf','#/cat/najaf'],['أدعية وزيارات','duas','#/cat/duas'],['قرآن وتلاوات','quran','#/cat/quran']].forEach(function(b){
     const list=(LIB[b[1]]||[]).slice(0,14); if(!list.length) return;
     const s=el('section','section'); s.appendChild(sectionHead(b[0],b[2]));
@@ -928,7 +964,7 @@ function route(){
   window.scrollTo(0,0);
   const backBtn=document.getElementById('btn-back');
   if(backBtn) backBtn.hidden = (parts[0]==='home'||!parts[0]);
-  if(parts[0]==='home'||!parts[0]) return viewHome();
+  if(parts[0]==='home'||!parts[0]) return viewHome2();
   if(parts[0]==='cat') return viewCat(parts[1]||'films',params);
   if(parts[0]==='series') return viewSeries(parts[1]);
   if(parts[0]==='scholar') return viewScholar(parts[1]);
