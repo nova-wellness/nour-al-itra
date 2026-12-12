@@ -978,7 +978,6 @@ function installStrip(){
 }
 function viewHome2(){
   clear();
-  const wm=el('div','welcome-mini'); wm.textContent='دكتور نون ترحب بكم'; app.appendChild(wm);
 
   /* 1 — مسلسلات وأفلام: the reason anyone opened the app. */
   (function(){

@@ -491,7 +491,7 @@ html[data-theme="light"] .pmt{background:rgba(255,255,255,.86);color:#2A2318}
 .card{align-self:flex-start}
 
 /* the welcome words, as one small line under the header - not a band */
-.welcome-mini{padding:2px 16px 0;text-align:center;font-size:11.5px;font-weight:700;letter-spacing:.2px;color:var(--gold2);opacity:.9}
+.brand-sub{display:block;font-style:normal;font-weight:700;font-size:9.5px;line-height:1.1;letter-spacing:.1px;color:var(--gold2);opacity:.92;margin-top:1px}
 
 /* live channels: a compact rail of dots and names */
 .live-rail{gap:9px}
