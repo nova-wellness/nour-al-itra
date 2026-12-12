@@ -469,3 +469,13 @@ html[data-theme="light"] .pmt{background:rgba(255,255,255,.86);color:#2A2318}
 .tile{padding:11px 10px}
 .tile b{font-size:13.5px;margin-bottom:3px}
 .tile span{font-size:11px}
+/* ---- one home, live updates, films grouping ---- */
+.updbar{position:fixed;top:0;left:0;right:0;z-index:80;display:block;width:100%;border:0;font-family:inherit;
+  padding:9px 14px;font-size:13px;font-weight:800;color:#1a1206;background:linear-gradient(90deg,var(--gold),#c8912b);
+  box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
+.updbar[disabled]{opacity:.85}
+.fsearch{margin:0 0 10px}
+.fsearch input{width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);
+  color:var(--text);font-family:inherit;font-size:14px;outline:none}
+.fsearch input:focus{border-color:var(--gold)}
+.fsearch input::placeholder{color:var(--muted)}

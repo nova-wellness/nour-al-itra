@@ -295,97 +295,6 @@ function installCard(){
   return wrap;
 }
 
-function viewHome(){
-  clear();
-  const welcome=el('div','welcome');
-  welcome.textContent='دكتور نون ترحب بكم';
-  app.appendChild(welcome);
-  if(!isStandalone()) app.appendChild(installCard());
-  if(LIVE.length){
-    const s=el('section','section');
-    s.appendChild(sectionHead('بث مباشر','#/live'));
-    const r=el('div','liverail');
-    LIVE.slice(0,6).forEach(c=>{
-      const b=el('button','livecard'); b.type='button';
-      b.innerHTML=`<span class="dot ${c.live?'on':''}"></span><b>${esc(c.name)}</b><span>${c.live?'مباشر الآن':'بث القناة'}</span>`;
-      b.onclick=()=>openLive(c);
-      r.appendChild(b);
-    });
-    s.appendChild(r); app.appendChild(s);
-  }
-  const fresh=(LIB.new||[]).filter(x=>IDX[x.id]).slice(0,14);
-  if(fresh.length){
-    const s=el('section','section');
-    s.appendChild(sectionHead('جديد على نور العترة','#/cat/poems'));
-    s.appendChild(rail(fresh.map(x=>card(x.id,{badge:'جديد'}))));
-    app.appendChild(s);
-  }
-  const feat=[];
-  ['zqZ4X_SiccU','U_FESEIBa1Q','QS0TECOFgFE','xNjUpwMgRM8','VfQU2eIHtKI','KiiuIZtylCA'].forEach(id=>{if(IDX[id])feat.push(id);});
-  SERIES.slice(0,4).forEach(s=>{if(s.cover)feat.push(s.cover);});
-  const hero=el('section','hero');
-  hero.innerHTML=`<img class="hero-img" id="hero-img" alt=""><div class="hero-body">
-      <div class="hero-tags" id="hero-tags"></div>
-      <h1 id="hero-title"></h1><p id="hero-sub"></p>
-      <div class="hero-actions"><button class="btn gold" id="hero-play" type="button">
-        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg> شاهد الآن</button>
-        <a class="btn ghost" id="hero-more" href="#/home">تفاصيل</a></div></div>`;
-  app.appendChild(hero);
-  const dots=el('div','hero-dots'); app.appendChild(dots);
-  let hi=0;
-  function paintHero(){
-    const id=feat[hi%feat.length], it=IDX[id]||{}, ser=SERIES.find(s=>s.cover===id);
-    $('#hero-img').src=thumb(id,'maxresdefault.jpg');
-    $('#hero-img').onerror=function(){this.onerror=null;this.src=thumb(id);};
-    $('#hero-title').textContent=ser?ser.name:(it.t||'');
-    $('#hero-tags').innerHTML=ser?`<span class="tag hot">مسلسل</span><span class="tag">${ser.eps.length} حلقة</span><span class="tag">${esc(ser.ch||'')}</span>`
-      :`<span class="tag hot">فيلم</span>${it.d?`<span class="tag">${esc(it.d)}</span>`:''}<span class="tag">${esc(it.ch||'')}</span>`;
-    $('#hero-sub').textContent=ser?(ser.desc||''):'مشاهدة كاملة عبر القناة الرسمية على يوتيوب.';
-    $('#hero-play').onclick=()=>ser?(location.hash='#/series/'+ser.id):play(id);
-    $('#hero-more').onclick=(e)=>{if(ser){e.preventDefault();location.hash='#/series/'+ser.id;}};
-    dots.innerHTML=feat.map((_,i)=>`<i class="${i===hi%feat.length?'on':''}"></i>`).join('');
-  }
-  if(feat.length){paintHero(); setInterval(()=>{hi++;paintHero();},6500);}
-  const hist=load(STORE.hist,[]).filter(h=>IDX[h.id]).slice(0,10);
-  if(hist.length){const s=el('section','section'); s.appendChild(sectionHead('أكمل المشاهدة')); s.appendChild(rail(hist.map(h=>card(h.id)))); app.appendChild(s);}
-  const reciters=topReciters(12);
-  const blocks=[
-    ['أفلام',(LIB.films||[]).slice(0,16).map(x=>posterFilm(x)),'#/cat/films','cinema'],
-    ['مسلسلات',SERIES.map(s=>posterSeries(s)),'#/cat/series','cinema'],
-    ['أطفال وقصص',(LIB.kids||[]).slice(0,14).map(x=>posterEl(x.id,x.t,'كرتون',x.d||'',()=>play(x.id))),'#/cat/kids','cinema'],
-    ['معرض الصور',(window.GALLERY||[]).map(g=>galleryCard(g)),'#/gallery'],
-    ['علماء ومحاضرين',SCHOLARS.map(sch=>scholarCard(sch)),'#/cat/scholars','cinema'],
-    ['أحدث المحاضرات',SCHOLARS.flatMap(sch=>(LIB[sch.key]||[]).slice(0,5).map(x=>posterTalk(x))).slice(0,14),'#/cat/scholars','cinema'],
-    ['رواديد',RECITERS.slice(0,14).map(r=>reciterCard(r)),'#/cat/reciters','cinema'],
-    ['العتبة الحسينية المقدسة',SHRINE.slice(0,14).map(x=>posterShrine(x)),'#/shrine','cinema'],
-    ['محرم في النجف',(LIB.najaf||[]).slice(0,14).map(x=>posterTalk(x)),'#/cat/najaf','cinema'],
-    ['قصائد ولطميات',(LIB.poems||[]).slice(0,14).map(x=>x.id),'#/cat/poems'],
-    ['أدعية وزيارات',(LIB.duas||[]).slice(0,12).map(x=>x.id),'#/cat/duas'],
-    ['قرآن وتلاوات',(LIB.quran||[]).slice(0,10).map(x=>x.id),'#/cat/quran'],
-    ['أذان المراقد',(LIB.adhan||[]).slice(0,10).map(x=>x.id),'#/cat/adhan'],
-    ['مجالس ومنبر',(LIB.lectures||[]).slice(0,10).map(x=>x.id),'#/cat/lectures'],
-    ['بث سابق',(LIB.archive||[]).slice(0,12).map(x=>x.id),'#/cat/archive']
-  ];
-  blocks.forEach(([title,items,href,cls])=>{
-    if(!items.length) return;
-    const s=el('section','section'); s.appendChild(sectionHead(title,href));
-    const nodes=items.map(x=>typeof x==='string'?card(x):x);
-    if(cls==='cinema'){ const r=el('div','cinema'); nodes.forEach(n=>r.appendChild(n)); s.appendChild(r); }
-    else s.appendChild(rail(nodes));
-    app.appendChild(s);
-  });
-  if(reciters.length){
-    const s=el('section','section'); s.appendChild(sectionHead('رواديد وقنوات','#/index'));
-    const f=el('div','filters');
-    reciters.forEach(r=>{const b=el('button','',esc(r.name)+' · '+r.n); b.type='button'; b.onclick=()=>{location.hash='#/cat/poems?r='+encodeURIComponent(r.name);}; f.appendChild(b);});
-    s.appendChild(f); app.appendChild(s);
-  }
-  app.appendChild(contactBlock());
-  const note=el('div','note');
-  note.innerHTML=`<b>${TOTAL}</b> مادة للعرض، كلها تُشغَّل من القنوات الرسمية على يوتيوب. التطبيق لا يستضيف أي ملف فيديو ولا يخزّنه.`;
-  app.appendChild(note);
-}
-
 function topReciters(n){
   const c={}; (LIB.poems||[]).forEach(x=>{if(x.ch) c[x.ch]=(c[x.ch]||0)+1;});
   return Object.keys(c).map(k=>({name:k,n:c[k]})).sort((a,b)=>b.n-a.n).slice(0,n);
@@ -448,12 +357,38 @@ function viewCat(key,params){
   }
   if(key==='films'){
     const fl=(LIB.films||[]);
-    app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>أفلام</h1><p>${fl.length} فيلم — مشاهدة كاملة من القنوات الرسمية</p>`}));
-    if(fl.length){
-      const f0=fl[0];
-      app.appendChild(spotlightEl(f0,{kick:'الفيلم المختار',tags:[{t:'فيلم',cls:'hot'},f0.d,f0.ch]}));
+    app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>أفلام</h1><p>${fl.length} فيلم مختار — مشاهدة كاملة من القنوات الرسمية</p>`}));
+    const box=el('div','fsearch');
+    box.innerHTML='<input id="fsearch" type="search" placeholder="دوّر على فيلم بالاسم" autocomplete="off" aria-label="بحث في الأفلام">';
+    app.appendChild(box);
+    const host=el('div','fhost'); app.appendChild(host);
+    const GROUPS=[['سير ذاتية',/سيرة|حياة/],
+      ['أهل البيت',/أهل البيت|الحسين|الحسن|الزهراء|فاطمة|العباس|زينب|السجاد|الباقر|الصادق|الكاظم|الرضا|الجواد|العسكري|المهدي|كربلاء|الطف|النجف/],
+      ['الأنبياء والرسل',/نبي|رسول|إبراهيم|موسى|عيسى|يوسف|نوح|آدم|يونس|داود|داوود|سليمان|محمد/],
+      ['تاريخ إسلامي',/تاريخ|معركة|فتح|دولة|خلافة|عصر|هجرة/]];
+    function draw(q){
+      host.innerHTML='';
+      const list=q?fl.filter(x=>(((x.t||'')+' '+(x.ch||'')).indexOf(q)>=0)):fl;
+      if(!list.length){ const p=el('p','muted'); p.textContent='مفيش فيلم بالاسم ده.'; host.appendChild(p); return; }
+      if(q){ const g=el('div','pgrid'); list.forEach(x=>g.appendChild(posterFilm(x))); host.appendChild(g); return; }
+      const used={};
+      GROUPS.forEach(function(gr){
+        const sub=list.filter(function(x){ if(used[x.id]) return false; if(!gr[1].test(x.t||'')) return false; used[x.id]=1; return true; });
+        if(!sub.length) return;
+        const sec=el('section','section');
+        sec.appendChild(Object.assign(el('div','section-head'),{innerHTML:'<h2><span></span>'+gr[0]+' <small class="cnt">'+sub.length+'</small></h2>'}));
+        const g=el('div','pgrid'); sub.forEach(x=>g.appendChild(posterFilm(x))); sec.appendChild(g); host.appendChild(sec);
+      });
+      const rest=list.filter(function(x){return !used[x.id];});
+      if(rest.length){
+        const sec=el('section','section');
+        sec.appendChild(Object.assign(el('div','section-head'),{innerHTML:'<h2><span></span>أفلام أخرى <small class="cnt">'+rest.length+'</small></h2>'}));
+        const g=el('div','pgrid'); rest.forEach(x=>g.appendChild(posterFilm(x))); sec.appendChild(g); host.appendChild(sec);
+      }
     }
-    const g=el('div','pgrid'); fl.forEach(x=>g.appendChild(posterFilm(x))); app.appendChild(g); return;
+    draw('');
+    const inp=$('#fsearch'); if(inp) inp.oninput=function(){ draw(this.value.trim()); };
+    return;
   }
   const meta=CATS[key]||{title:key,sub:''};
   const list=(LIB[key]||[]);
@@ -783,7 +718,7 @@ $('#btn-player-close').addEventListener('click',closePlayer);
 let closingFromHistory=false;
 function closePlayer(){
   player.classList.add('hide'); frame.src=''; document.body.style.overflow=''; current=null;
-  if(location.hash.indexOf('#/home')===0) viewHome();
+  route();
   if(!closingFromHistory && history.state && history.state.player){ closingFromHistory=true; try{history.back();}catch(e){} }
 }
 window.addEventListener('popstate',function(){
@@ -943,7 +878,8 @@ function viewHome2(){
     const s=el('section','section'); s.appendChild(sectionHead('مسلسلات وأفلام','#/cat/series'));
     const r=el('div','rail'); cards.forEach(function(c){r.appendChild(c);}); s.appendChild(r); app.appendChild(s);
   })();
-  const newest=(LIB.poems||[]).slice(0,14);
+  const seenCh={};
+  const newest=(LIB.poems||[]).filter(function(x){ if(!x.ch) return true; if(seenCh[x.ch]) return false; seenCh[x.ch]=1; return true; }).slice(0,14);
   if(newest.length){
     const s=el('section','section'); s.appendChild(sectionHead('الأحدث على نور العترة','#/cat/poems'));
     s.appendChild(rail(newest.map(function(x){return posterPoem(x);}))); app.appendChild(s);
@@ -1057,7 +993,32 @@ function doInstall(){
 const topInstall=$('#btn-install');
 if(topInstall){topInstall.classList.remove('hide'); topInstall.addEventListener('click',doInstall);}
 if(isStandalone()&&topInstall) topInstall.classList.add('hide');
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){
+    var reloading=false;
+    navigator.serviceWorker.addEventListener('controllerchange',function(){
+      if(reloading) return; reloading=true; location.reload();
+    });
+    function offerUpdate(w){
+      if(document.getElementById('updbar')) return;
+      var bar=el('button','updbar'); bar.id='updbar'; bar.type='button';
+      bar.innerHTML='<span>في تحديث جديد — اضغط للتحديث</span>';
+      bar.onclick=function(){ bar.disabled=true; bar.innerHTML='<span>جاري التحديث…</span>'; try{w.postMessage('skipWaiting');}catch(e){} setTimeout(function(){ if(!reloading){ reloading=true; location.reload(); } },2500); };
+      document.body.appendChild(bar);
+    }
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      if(reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
+      reg.addEventListener('updatefound',function(){
+        var nw=reg.installing; if(!nw) return;
+        nw.addEventListener('statechange',function(){
+          if(nw.state==='installed' && navigator.serviceWorker.controller) offerUpdate(nw);
+        });
+      });
+      setInterval(function(){ reg.update().catch(function(){}); },15*60*1000);
+      document.addEventListener('visibilitychange',function(){ if(!document.hidden) reg.update().catch(function(){}); });
+    }).catch(function(){});
+  });
+}
 
 const _setBtn=document.getElementById('btn-settings');
 if(_setBtn) _setBtn.addEventListener('click',themeSheet);
