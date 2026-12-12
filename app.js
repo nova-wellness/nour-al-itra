@@ -771,7 +771,7 @@ function inquirySheet(){
 
 /* ---------- themes ---------- */
 const THEMES=[['gold','ذهبي'],['yellow','أصفر'],['green','أخضر'],['red','أحمر'],['teal','فيروزي'],['blue','أزرق'],['violet','بنفسجي'],['maroon','كربلائي'],['night','ليلي'],['light','نهاري']];
-const FONTS=[['tajawal','تجوال','عصري'],['amiri','أميري','نسخ'],['aref','عارف رقعة','عريض']];
+const FONTS=[['nour','نور العترة','ريم كوفي + بلكس'],['tajawal','تجوال','عصري'],['amiri','أميري','نسخ'],['aref','عارف رقعة','عريض']];
 const RADII=[['sharp','حاد'],['soft','ناعم'],['round','دائري']];
 function applyFont(f){
   if(!FONTS.some(x=>x[0]===f)) f='tajawal';
@@ -803,7 +803,7 @@ function themeSheet(){
       <div class="pick-h">الألوان</div>
       <div class="theme-grid">${THEMES.map(([k,n])=>`<button class="theme-pick ${curT===k?'on':''}" data-t="${k}" type="button"><span class="sw sw-${k}"></span>${n}</button>`).join('')}</div>
       <div class="pick-h">الخط</div>
-      <div class="font-grid">${FONTS.map(([k,n,d])=>`<button class="font-pick ${curF===k?'on':''}" data-f="${k}" type="button" style="font-family:${k==='amiri'?"'Amiri'":k==='aref'?"'Aref Ruqaa'":"'Tajawal'"},sans-serif">${n}<small>${d}</small></button>`).join('')}</div>
+      <div class="font-grid">${FONTS.map(([k,n,d])=>`<button class="font-pick ${curF===k?'on':''}" data-f="${k}" type="button" style="font-family:${k==='amiri'?"'Amiri'":k==='aref'?"'Aref Ruqaa'":k==='nour'?"'Reem Kufi'":"'Tajawal'"},sans-serif">${n}<small>${d}</small></button>`).join('')}</div>
       <div class="pick-h">الشكل</div>
       <div class="shape-grid">${RADII.map(([k,n])=>`<button class="shape-pick ${curR===k?'on':''}" data-r="${k}" type="button"><i></i>${n}</button>`).join('')}</div>
     </div>`;
