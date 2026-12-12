@@ -666,3 +666,6 @@ body.kids-lock{padding-bottom:24px}
 .pt-row.next:before{content:"";position:absolute;inset-inline-start:0;top:11px;bottom:11px;width:3px;border-radius:3px;
   background:linear-gradient(180deg,var(--gold),var(--crimson))}
 .pt-row.next .pt-n{color:var(--gold2)}
+.pt-note{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(233,185,73,.07);
+  border:1px solid rgba(233,185,73,.22);font-size:12px;line-height:1.9;color:#d9d3c4}
+.pt-note b{color:var(--gold2)}
