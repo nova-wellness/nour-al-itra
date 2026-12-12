@@ -351,8 +351,10 @@ function viewCat(key,params){
     return;
   }
   if(key==='reciters'){
-    app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>رواديد</h1><p>${RECITERS.length} رادود — لكل واحد صفحته</p>`}));
-    const g=el('div','pgrid'); RECITERS.forEach(r=>g.appendChild(reciterCard(r))); app.appendChild(g); return;
+    const totalP=(LIB.poems||[]).length;
+    const byCount=RECITERS.slice().sort(function(x,y){ return (y.n||0)-(x.n||0); });
+    app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>رواديد</h1><p>${RECITERS.length} رادود · ${totalP.toLocaleString('ar-EG')} قصيدة ولطمية — مرتبين بالأكثر مادة</p>`}));
+    const g=el('div','pgrid'); byCount.forEach(r=>g.appendChild(reciterCard(r))); app.appendChild(g); return;
   }
   if(key==='scholars'){
     app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>علماء ومحاضرين</h1><p>${SCHOLARS.length} — لكل واحد صفحته ومحاضراته</p>`}));
