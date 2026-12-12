@@ -416,3 +416,17 @@ html[data-radius="round"] .btn.gold,html[data-radius="round"] .btn.ghost{border-
 html[data-theme="light"] .btn.gold{color:#FFF8E7}
 html[data-theme="light"] .spot .play{color:#FFF8E7}
 html[data-theme="light"] .filters button.on{color:#FFF8E7}
+
+
+/* ---------- card meta: date / duration / section ---------- */
+.pmt{position:absolute;left:6px;bottom:6px;right:6px;display:flex;gap:6px;flex-wrap:wrap;font-size:10.5px;font-weight:700;color:#F4EFE2;background:rgba(6,10,8,.62);backdrop-filter:blur(3px);border-radius:8px;padding:3px 7px;line-height:1.5}
+.pmt b{font-weight:800;color:var(--gold2)}
+html[data-theme="light"] .pmt{background:rgba(255,255,255,.86);color:#2A2318}
+
+/* ---------- proposed home: section tiles ---------- */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{display:block;border:1px solid var(--line);border-radius:var(--r2);padding:14px 12px;text-decoration:none;color:var(--text);
+  background:linear-gradient(150deg,rgba(233,185,73,.16),rgba(0,0,0,.12))}
+.tile b{display:block;font-size:14.5px;font-weight:800;margin-bottom:4px}
+.tile span{font-size:11.5px;color:var(--muted);font-weight:600}
+.tile.wide{grid-column:1/-1}

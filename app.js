@@ -135,6 +135,17 @@ function seriesCard(s){
   a.addEventListener('click',()=>{location.hash='#/series/'+s.id;});
   return a;
 }
+function sinceText(ts){
+  if(!ts) return '';
+  const diff=Math.max(0,Date.now()/1000-ts);
+  const d=Math.floor(diff/86400);
+  if(d<1) return 'اليوم';
+  if(d===1) return 'منذ يوم';
+  if(d<11) return 'منذ '+d+' أيام';
+  if(d<30) return 'منذ '+Math.round(d/7)+' أسابيع';
+  if(d<365) return 'منذ '+Math.round(d/30)+' شهر';
+  return 'منذ '+Math.round(d/365)+' سنة';
+}
 function posterEl(id,title,badge,dur,onClick){
   const a=el('div','poster');
   const eager=PCOUNT<8; PCOUNT++;
@@ -142,6 +153,13 @@ function posterEl(id,title,badge,dur,onClick){
     <span class="pb${badge==='مسلسل'?' ser':''}">${esc(badge)}</span>${dur?`<span class="pm">${esc(dur)}</span>`:''}
     <div class="pl"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></div>
     <div class="pt">${esc(title)}</div>`;
+  (function(){
+    const it=IDX[id]||{};
+    const bits=[];
+    const st=sinceText(it.ts); if(st) bits.push('<b>'+esc(st)+'</b>');
+    if(it.ch) bits.push(esc(it.ch.length>26?it.ch.slice(0,26)+'…':it.ch));
+    if(bits.length){ const m=document.createElement('div'); m.className='pmt'; m.innerHTML=bits.join(' · '); a.appendChild(m); }
+  })();
   const img=a.querySelector('img');
   const chain=['maxresdefault','hqdefault','mqdefault']; let ci=0;
   img.onerror=function(){
@@ -623,6 +641,7 @@ function viewMore(){
     ['#/cat/programs','برامج','برامج وحوارات من فدك'],
     ['#/cat/mervat','د. ميرفت عمد','محاضرات من عليون'],
     ['#/cat/researchers','باحثين ومحاضرين','باحثون لا مراجع دينية'],
+    ['#/talks','محاضرات ومناظرات','محاضرات ومناقشات ومناظرات'],
     ['#/shrine','العتبة الحسينية المقدسة','القناة الرسمية للعتبة'],
     ['#/cat/scholars','علماء ومحاضرين','محاضرات ومناظرات لكل عالم'],
     ['#/cat/reciters','رواديد','لطميات وقصائد لكل رادود'],
@@ -839,6 +858,57 @@ function themeSheet(){
   });
 }
 
+/* ---------- محاضرات ومناقشات ومناظرات ---------- */
+function viewTalks(){
+  clear();
+  const talks=(LIB.lectures||[]);
+  const debates=(LIB.programs||[]).concat(LIB.researchers||[]).concat(LIB.mervat||[]);
+  app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>محاضرات ومناظرات</h1><p>${talks.length} محاضرة و${debates.length} مناقشة ومناظرة — الأحدث أولاً</p>`}));
+  const all=talks.concat(debates);
+  const f=el('div','filters');
+  let active='الكل';
+  ['الكل','محاضرات','مناقشات ومناظرات'].forEach(function(name){
+    const b=el('button',name===active?'on':'',name); b.type='button';
+    b.onclick=function(){ active=name; Array.from(f.children).forEach(function(x){x.classList.toggle('on',x===b);}); paint(); };
+    f.appendChild(b);
+  });
+  app.appendChild(f);
+  const g=el('div','pgrid'); app.appendChild(g);
+  const more=el('button','btn ghost morebtn','تحميل المزيد'); more.type='button'; app.appendChild(more);
+  let shown=0, filtered=[];
+  function paint(){ filtered = active==='محاضرات'?talks : active==='مناقشات ومناظرات'?debates : all; g.innerHTML=''; shown=0; chunk(); }
+  function chunk(){ const next=filtered.slice(shown,shown+30); next.forEach(function(x){g.appendChild(posterTalk(x));}); shown+=next.length; more.style.display=shown<filtered.length?'block':'none'; }
+  more.onclick=chunk; paint();
+}
+
+/* ---------- proposed home (preview only, not wired to #/home yet) ---------- */
+function viewHome2(){
+  clear();
+  const welcome=el('div','welcome'); welcome.textContent='دكتور نون ترحب بكم'; app.appendChild(welcome);
+  if(!isStandalone()) app.appendChild(installCard());
+  const hist=load(STORE.hist,[]).filter(function(h){return IDX[h.id];}).slice(0,10);
+  if(hist.length){const s=el('section','section'); s.appendChild(sectionHead('أكمل المشاهدة')); s.appendChild(rail(hist.map(function(h){return card(h.id);}))); app.appendChild(s);}
+  const newest=(LIB.poems||[]).slice(0,14);
+  if(newest.length){
+    const s=el('section','section'); s.appendChild(sectionHead('الأحدث على نور العترة','#/cat/poems'));
+    s.appendChild(rail(newest.map(function(x){return posterPoem(x);}))); app.appendChild(s);
+  }
+  const tiles=el('div','tiles');
+  [['#/talks','محاضرات ومناظرات','محاضرات، مناقشات ومناظرات'],['#/shrine','العتبة الحسينية المقدسة',SHRINE.length+' مادة رسمية'],
+   ['#/cat/reciters','رواديد',RECITERS.length+' رادود'],['#/cat/films','أفلام ومسلسلات',((LIB.films||[]).length+SERIES.length)+' عمل']].forEach(function(t){
+    const a=el('a','tile',`<b>${esc(t[1])}</b><span>${esc(t[2])}</span>`); a.href=t[0]; tiles.appendChild(a);
+  });
+  const st=el('section','section'); st.appendChild(sectionHead('تصفح بسرعة')); st.appendChild(tiles); app.appendChild(st);
+  if(SHRINE.length){ const s=el('section','section'); s.appendChild(sectionHead('العتبة الحسينية المقدسة','#/shrine')); const r=el('div','cinema'); SHRINE.slice(0,12).forEach(function(x){r.appendChild(posterShrine(x));}); s.appendChild(r); app.appendChild(s); }
+  const rec=topReciters(12);
+  if(rec.length){ const s=el('section','section'); s.appendChild(sectionHead('رواديد','#/cat/reciters')); const f=el('div','filters'); rec.forEach(function(r){const b=el('button','',esc(r.name)+' · '+r.n); b.type='button'; b.onclick=function(){location.hash='#/cat/poems?r='+encodeURIComponent(r.name);}; f.appendChild(b);}); s.appendChild(f); app.appendChild(s); }
+  [['قصائد ولطميات','poems','#/cat/poems'],['محرم في النجف','najaf','#/cat/najaf'],['أدعية وزيارات','duas','#/cat/duas'],['قرآن وتلاوات','quran','#/cat/quran']].forEach(function(b){
+    const list=(LIB[b[1]]||[]).slice(0,14); if(!list.length) return;
+    const s=el('section','section'); s.appendChild(sectionHead(b[0],b[2]));
+    const r=el('div','rail'); list.forEach(function(x){r.appendChild(card(x.id));}); s.appendChild(r); app.appendChild(s);
+  });
+}
+
 /* ---------- router ---------- */
 function route(){
   const h=location.hash||'#/home';
@@ -859,6 +929,8 @@ function route(){
   if(parts[0]==='scholar') return viewScholar(parts[1]);
   if(parts[0]==='reciter') return viewReciter(parts[1]);
   if(parts[0]==='shrine') return viewShrine();
+  if(parts[0]==='talks') return viewTalks();
+  if(parts[0]==='home2') return viewHome2();
   if(parts[0]==='live') return viewLive();
   if(parts[0]==='index') return viewIndex();
   if(parts[0]==='favs') return viewFavs();
@@ -911,6 +983,9 @@ const topInstall=$('#btn-install');
 if(topInstall){topInstall.classList.remove('hide'); topInstall.addEventListener('click',doInstall);}
 if(isStandalone()&&topInstall) topInstall.classList.add('hide');
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+
+const _setBtn=document.getElementById('btn-settings');
+if(_setBtn) _setBtn.addEventListener('click',themeSheet);
 
 /* ---------- boot ---------- */
 applyTheme(load(STORE.theme,'gold'));
