@@ -679,13 +679,13 @@ function viewAbout(){
    كل البحث على الجهاز من الفهرس اللي في الذاكرة. بيطابق العنوان والقناة
    واسم الرادود أو العالم وأي نص وصفي على المادة، مع فلتر أقسام، ومن غير
    سقف على النتائج (بتترسم 60 في المرة والبقية مع النزول).
-   الحروف اللي الناس بتكتبها بالتبادل بتتطابق: ق/ج، ه/ة، أ/ا/إ، ى/ي، ؤ/و، ئ/ي. */
+   الحروف اللي الناس بتكتبها بالتبادل بتتطابق: ه/ة، أ/ا/إ، ى/ي، ؤ/و، ئ/ي، والتشكيل بيتشال. */
 const sheet=$('#search-sheet'), sInput=$('#search-input'), sRes=$('#search-results'), sFil=$('#search-filters');
-const AR_FOLD={'أ':'ا','إ':'ا','آ':'ا','ٱ':'ا','ى':'ي','ئ':'ي','ؤ':'و','ة':'ه','ق':'ج','ک':'ك','ی':'ي','ە':'ه'};
+const AR_FOLD={'أ':'ا','إ':'ا','آ':'ا','ٱ':'ا','ى':'ي','ئ':'ي','ؤ':'و','ة':'ه','ک':'ك','ی':'ي','ە':'ه'};
 function norm(s){
   return String(s==null?'':s)
     .replace(/[\u064B-\u0652\u0640\u200b-\u200f]/g,'')
-    .replace(/[أإآٱىئةقکیە]/g,function(ch){return AR_FOLD[ch]||ch;})
+    .replace(/[أإآٱىئةکیە]/g,function(ch){return AR_FOLD[ch]||ch;})
     .toLowerCase();
 }
 const SEARCH_HAY={};
@@ -1420,10 +1420,11 @@ window.addEventListener('message',function(e){
    شاشة مقفولة فيها مواد الأطفال بس، من غير شريط تنقل ولا إعدادات ولا بحث،
    والخروج بالضغط المطوّل على القفل أو برمز. */
 const KIDS_CODE_KEY='ni_kids_code';
+const KIDS_LOCK_KEY='ni_kids_lock';
 function kidsLocked(){ return document.body.classList.contains('kids-lock'); }
 function kidsCode(){ return String(load(KIDS_CODE_KEY,'1234')); }
-function enterKidsMode(){ document.body.classList.add('kids-lock'); location.hash='#/kids-lock'; }
-function leaveKidsMode(){ document.body.classList.remove('kids-lock'); if(location.hash==='#/kids-lock') location.hash='#/more'; }
+function enterKidsMode(){ document.body.classList.add('kids-lock'); save(KIDS_LOCK_KEY,1); location.hash='#/kids-lock'; }
+function leaveKidsMode(){ document.body.classList.remove('kids-lock'); save(KIDS_LOCK_KEY,0); if(location.hash==='#/kids-lock') location.hash='#/more'; }
 function kidsCodeSheet(){
   const old=$('#kids-code-sheet'); if(old) old.remove();
   const s=el('div','sheet kids-sheet'); s.id='kids-code-sheet';
@@ -1449,7 +1450,7 @@ function kidsCodeSheet(){
 }
 function viewKidsLock(){
   clear();
-  document.body.classList.add('kids-lock');
+  document.body.classList.add('kids-lock'); save(KIDS_LOCK_KEY,1);
   const all=LIB.kids||[];
   const bar=el('div','kids-bar');
   bar.innerHTML='<div><b>وضع الأطفال</b><span>'+all.length+' قصة كرتون — والباقي مقفول</span></div>'
@@ -1485,11 +1486,12 @@ function viewKidsLock(){
    عدّاد على الجهاز: يشتغل بدون إنترنت ويحفظ العدّ والجولات. */
 const TAS_KEY='ni_tasbih';
 function tasState(){ return Object.assign({n:0,total:0,round:1,target:33,day:''},load(TAS_KEY,{})); }
+function localDay(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
 function viewTasbih(){
   clear();
   app.appendChild(Object.assign(el('div','page-head'),{innerHTML:'<h1>عداد التسبيح</h1><p>يشتغل بدون إنترنت وبيحفظ عدّك على جهازك</p>'}));
   const st=tasState();
-  const today=new Date().toISOString().slice(0,10);
+  const today=localDay();
   if(st.day!==today){ st.day=today; st.total=0; save(TAS_KEY,st); }
   const wrap=el('div','tas');
   wrap.innerHTML='<button class="tas-btn" id="tas-btn" type="button"><span class="tas-n" id="tas-n">'+st.n+'</span><span class="tas-sub">اضغط للتسبيح</span></button>'
@@ -1511,8 +1513,8 @@ function viewTasbih(){
     st.n=0; save(TAS_KEY,st); paint();
   };
   wrap.querySelector('#tas-reset').onclick=function(){
-    if(!confirm('تصفير العدّ والجولات؟')) return;
-    st.n=0; st.round=1; save(TAS_KEY,st); paint();
+    if(!confirm('تصفير العدّ والجولات وعدّ النهاردة؟')) return;
+    st.n=0; st.round=1; st.total=0; st.day=localDay(); save(TAS_KEY,st); paint();
   };
 }
 
@@ -1520,6 +1522,8 @@ function viewTasbih(){
 applyTheme(load(STORE.theme,'gold'));
 applyFont(load(STORE.font,'nour'));
 applyRadius(load(STORE.radius,'soft'));
+/* القفل بيفضل شغال بعد إعادة التحميل أو الرجوع أو قفل التطبيق وفتحه تاني */
+if(load(KIDS_LOCK_KEY,0)) document.body.classList.add('kids-lock');
 const sp=$('#splash');
 if(sp&&/nosplash/.test(location.search)){sp.classList.add('gone'); sp.style.display='none';}
 setTimeout(()=>{if(sp) sp.classList.add('gone');},1500);
