@@ -69,9 +69,9 @@ b{color:#fff}
       <div class="warn hide" id="ios-warn">على الآيفون: زرار المشاركة في سفاري ← <b>«إضافة إلى الشاشة الرئيسية»</b> ← <b>«إضافة»</b>.</div>
     </div>
 
-    <div class="card">
+    <div class="card" id="apk-card">
       <h2>نسخة APK</h2>
-      <a class="apk" href="apk/NourAlItra-2.0.apk" download>حمّل ملف APK (3.2 ميجا)</a>
+      <a class="apk" href="apk/NourAlItra-2.0.apk" download>حمّل ملف APK — إصدار 2.0 (3.3 ميجا)</a>
       <ol style="margin-top:10px">
         <li>افتح الملف من شريط الإشعارات أو مجلد <b>Downloads</b>.</li>
         <li>لو ظهرت <b>«التثبيت محظور»</b>: <b>الإعدادات</b> ← اسمح للمتصفح بـ<b>«السماح من هذا المصدر»</b> ← ارجع واضغط تثبيت.</li>
@@ -116,6 +116,7 @@ b{color:#fff}
     note.textContent='زرار المشاركة ← إضافة إلى الشاشة الرئيسية.';
     iosWarn.classList.remove('hide');
     steps.classList.add('hide');
+    var apkCard=document.getElementById('apk-card'); if(apkCard) apkCard.classList.add('hide');
   }
 })();
 </script>
