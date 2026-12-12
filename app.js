@@ -617,6 +617,7 @@ function viewMore(){
   app.appendChild(Object.assign(el('div','page-head'),{innerHTML:'<h1>المزيد</h1><p>أقسام وإعدادات</p>'}));
   const list=el('div','more-list');
   const rows=[
+    ['#/prayer','مواقيت الصلاة','كربلاء والنجف وبغداد والبصرة والقاهرة'],
     ['#/index','الفهرس','كل الأقسام وأعدادها'],
     ['#/live','بث مباشر','القنوات الرسمية'],
     ['#/cat/adhan','أذان المراقد','الأذان من العتبات'],
@@ -1168,6 +1169,7 @@ function route(){
   if(parts[0]==='favs') return viewFavs();
   if(parts[0]==='about') return viewAbout();
   if(parts[0]==='gallery') return viewGallery();
+  if(parts[0]==='prayer') return (window.NIPrayer?window.NIPrayer.render():viewMore());
   return viewMore();
 }
 const _bb=document.getElementById('btn-back');
