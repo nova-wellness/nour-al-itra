@@ -926,6 +926,23 @@ function viewHome2(){
   if(!isStandalone()) app.appendChild(installCard());
   const hist=load(STORE.hist,[]).filter(function(h){return IDX[h.id];}).slice(0,10);
   if(hist.length){const s=el('section','section'); s.appendChild(sectionHead('أكمل المشاهدة')); s.appendChild(rail(hist.map(function(h){return card(h.id);}))); app.appendChild(s);}
+  /* أفلام ومسلسلات first: the app should read as a screen, not a poem shelf.
+     Series lead because that is where the depth is; films follow. */
+  (function(){
+    const cards=[];
+    const khatem=(LIB.alawi||[]).find(function(x){return /خاتم الأوصياء/.test(x.t||'');});
+    if(khatem){
+      const a=el('article','card leadcard');
+      a.innerHTML='<div class="thumb"><img loading="eager" alt="" src="'+thumb(khatem.id,'maxresdefault.jpg')+'"><span class="badge series">مسلسل · يعرض الآن</span></div><h3>'+esc(khatem.t)+'</h3><p>العتبة العلوية المقدسة</p>';
+      a.addEventListener('click',function(){play(khatem.id);});
+      cards.push(a);
+    }
+    SERIES.slice(0,3).forEach(function(se){cards.push(posterSeries(se));});
+    (LIB.films||[]).slice(0,2).forEach(function(f){cards.push(posterFilm(f));});
+    if(!cards.length) return;
+    const s=el('section','section'); s.appendChild(sectionHead('مسلسلات وأفلام','#/cat/series'));
+    const r=el('div','rail'); cards.forEach(function(c){r.appendChild(c);}); s.appendChild(r); app.appendChild(s);
+  })();
   const newest=(LIB.poems||[]).slice(0,14);
   if(newest.length){
     const s=el('section','section'); s.appendChild(sectionHead('الأحدث على نور العترة','#/cat/poems'));
