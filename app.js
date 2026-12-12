@@ -1003,19 +1003,40 @@ function installStrip(){
 }
 function viewHome2(){
   clear();
+  /* hero first: the film she asked to see on the home, same component as the films page */
+  (function(){
+    const films=(LIB.films||[]); const byId={}; films.forEach(function(x){ byId[x.id]=x; });
+    let feat=FEATURED_FILMS.map(function(id){ return byId[id]; }).filter(Boolean);
+    if(!feat.length) feat=films.slice(0,1);
+    if(!feat.length) return;
+    const f0=feat[0];
+    const ftags=[{t:'فيلم',cls:'hot'}]; if(f0.d) ftags.push(f0.d);
+    app.appendChild(spotlightEl(f0,{kick:'الفيلم المختار',tags:ftags,ch:f0.ch,details:function(){openDetails(f0.id);}}));
+  })();
 
-  /* 1 — مسلسلات وأفلام: the reason anyone opened the app. */
+  /* 1 — مسلسلات وأفلام, films-led: her order, the curated films first, then the series. */
   (function(){
     const cards=[];
+    const films=(LIB.films||[]);
+    const byId={}; films.forEach(function(x){ byId[x.id]=x; });
+    let feat=FEATURED_FILMS.map(function(id){ return byId[id]; }).filter(Boolean);
+    if(!feat.length) feat=films.slice(0,4);
+    if(feat.length){
+      const f0=feat[0];
+      const a=el('article','card leadcard');
+      a.innerHTML='<div class="thumb"><img loading="eager" alt="" src="'+thumb(f0.id,'maxresdefault.jpg')+'"><span class="badge">فيلم · مختار</span></div><h3>'+esc(f0.t)+'</h3><p>'+esc((f0.ch||'').slice(0,34))+'</p>';
+      a.addEventListener('click',function(){play(f0.id);});
+      cards.push(a);
+      feat.slice(1,3).forEach(function(f){ cards.push(posterFilm(f)); });
+    }
     const khatem=(LIB.alawi||[]).find(function(x){return /خاتم الأوصياء/.test(x.t||'');});
     if(khatem){
-      const a=el('article','card leadcard');
+      const a=el('article','card');
       a.innerHTML='<div class="thumb"><img loading="eager" alt="" src="'+thumb(khatem.id,'maxresdefault.jpg')+'"><span class="badge series">مسلسل · يعرض الآن</span></div><h3>'+esc(khatem.t)+'</h3><p>العتبة العلوية المقدسة</p>';
       a.addEventListener('click',function(){play(khatem.id);});
       cards.push(a);
     }
-    SERIES.slice(0,3).forEach(function(se){cards.push(posterSeries(se));});
-    (LIB.films||[]).slice(0,2).forEach(function(f){cards.push(posterFilm(f));});
+    SERIES.slice(0,2).forEach(function(se){cards.push(posterSeries(se));});
     if(!cards.length) return;
     const s=el('section','section'); s.appendChild(sectionHead('مسلسلات وأفلام','#/cat/series'));
     const r=el('div','rail'); cards.forEach(function(c){r.appendChild(c);}); s.appendChild(r); app.appendChild(s);
@@ -1024,12 +1045,12 @@ function viewHome2(){
   /* 2 — بث مباشر: an IPTV app that hides its channels has no point. */
   if(LIVE.length){
     const s=el('section','section'); s.appendChild(sectionHead('بث مباشر','#/live'));
-    const r=el('div','rail live-rail'); LIVE.forEach(function(c){r.appendChild(liveChip(c));}); s.appendChild(r); app.appendChild(s);
+    const r=el('div','rail live-rail'); LIVE.slice(0,8).forEach(function(c){r.appendChild(liveChip(c));}); s.appendChild(r); app.appendChild(s);
   }
 
   /* 3 — جديد, de-duplicated by channel, badge carries the real date. */
   const seenCh={};
-  const newest=(LIB.poems||[]).filter(function(x){ if(!x.ch) return true; if(seenCh[x.ch]) return false; seenCh[x.ch]=1; return true; }).slice(0,14);
+  const newest=(LIB.poems||[]).filter(function(x){ if(!x.ch) return true; if(seenCh[x.ch]) return false; seenCh[x.ch]=1; return true; }).slice(0,6);
   if(newest.length){
     const s=el('section','section'); s.appendChild(sectionHead('جديد على نور العترة','#/cat/poems'));
     s.appendChild(rail(newest.map(function(x){
@@ -1039,7 +1060,7 @@ function viewHome2(){
   }
 
   /* 4 — أكمل المشاهدة only when there is something to continue. */
-  const hist=load(STORE.hist,[]).filter(function(h){return IDX[h.id];}).slice(0,10);
+  const hist=load(STORE.hist,[]).filter(function(h){return IDX[h.id];}).slice(0,6);
   if(hist.length){
     const s=el('section','section'); s.appendChild(sectionHead('أكمل المشاهدة'));
     s.appendChild(rail(hist.map(function(h){return card(h.id);}))); app.appendChild(s);
@@ -1052,10 +1073,10 @@ function viewHome2(){
     const a=el('a','tile',`<b>${esc(t[1])}</b><span>${esc(t[2])}</span>`); a.href=t[0]; tiles.appendChild(a);
   });
   const st=el('section','section'); st.appendChild(sectionHead('تصفح بسرعة')); st.appendChild(tiles); app.appendChild(st);
-  if(SHRINE.length){ const s=el('section','section'); s.appendChild(sectionHead('العتبة الحسينية المقدسة','#/shrine')); const r=el('div','cinema'); SHRINE.slice(0,12).forEach(function(x){r.appendChild(posterShrine(x));}); s.appendChild(r); app.appendChild(s); }
+  if(SHRINE.length){ const s=el('section','section'); s.appendChild(sectionHead('العتبة الحسينية المقدسة','#/shrine')); const r=el('div','cinema'); SHRINE.slice(0,6).forEach(function(x){r.appendChild(posterShrine(x));}); s.appendChild(r); app.appendChild(s); }
   const ALAWI=LIB.alawi||[];
-  if(ALAWI.length){ const s=el('section','section'); s.appendChild(sectionHead('العتبة العلوية المقدسة','#/alawi')); const r=el('div','cinema'); ALAWI.slice(0,12).forEach(function(x){r.appendChild(posterAlawi(x));}); s.appendChild(r); app.appendChild(s); }
-  const rec=topReciters(12);
+  if(ALAWI.length){ const s=el('section','section'); s.appendChild(sectionHead('العتبة العلوية المقدسة','#/alawi')); const r=el('div','cinema'); ALAWI.slice(0,6).forEach(function(x){r.appendChild(posterAlawi(x));}); s.appendChild(r); app.appendChild(s); }
+  const rec=topReciters(6);
   if(rec.length){
     const s=el('section','section'); s.appendChild(sectionHead('رواديد','#/cat/reciters'));
     const f=el('div','recrow');
@@ -1070,7 +1091,7 @@ function viewHome2(){
     s.appendChild(f); app.appendChild(s);
   }
   [['قصائد ولطميات','poems','#/cat/poems'],['محرم في النجف','najaf','#/cat/najaf'],['أدعية وزيارات','duas','#/cat/duas'],['قرآن وتلاوات','quran','#/cat/quran']].forEach(function(b){
-    const list=(LIB[b[1]]||[]).slice(0,14); if(!list.length) return;
+    const list=(LIB[b[1]]||[]).slice(0,6); if(!list.length) return;
     const s=el('section','section'); s.appendChild(sectionHead(b[0],b[2]));
     const r=el('div','rail');
     list.forEach(function(x){

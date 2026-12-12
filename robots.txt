@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+
+Sitemap: https://nova-wellness.github.io/nour-al-itra/sitemap.xml
