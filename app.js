@@ -1071,6 +1071,11 @@ function route(){
   window.scrollTo(0,0);
   const backBtn=document.getElementById('btn-back');
   if(backBtn) backBtn.hidden = (parts[0]==='home'||!parts[0]);
+  /* rails must start flush: in RTL Chrome a snapped rail can open 16px in, which clips the first card */
+  setTimeout(function(){
+    const rs=document.querySelectorAll('#app .rail,#app .cinema,#app .recrow');
+    for(let i=0;i<rs.length;i++){ rs[i].scrollLeft=0; }
+  },0);
   if(parts[0]==='home'||!parts[0]) return viewHome2();
   if(parts[0]==='cat') return viewCat(parts[1]||'films',params);
   if(parts[0]==='series') return viewSeries(parts[1]);
