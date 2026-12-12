@@ -842,7 +842,7 @@ function inquirySheet(){
 }
 
 /* ---------- themes ---------- */
-const THEMES=[['gold','ذهبي'],['yellow','أصفر'],['green','أخضر'],['red','أحمر'],['teal','فيروزي'],['violet','بنفسجي'],['maroon','كربلائي'],['night','ليلي'],['light','نهاري']];
+const THEMES=[['gold','ذهبي'],['yellow','أصفر'],['green','أخضر'],['red','أحمر'],['teal','فيروزي'],['blue','أزرق'],['violet','بنفسجي'],['maroon','كربلائي'],['night','ليلي'],['light','نهاري']];
 const FONTS=[['tajawal','تجوال','عصري'],['amiri','أميري','نسخ'],['aref','عارف رقعة','عريض']];
 const RADII=[['sharp','حاد'],['soft','ناعم'],['round','دائري']];
 function applyFont(f){

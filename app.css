@@ -229,6 +229,7 @@ body.installed #installbar{display:none}
 .sw-red{background:linear-gradient(135deg,#FF4A5E 0 42%,#120306 42% 100%)}
 .sw-teal{background:linear-gradient(135deg,#2FD3C6 0 42%,#03100F 42% 100%)}
 .sw-violet{background:linear-gradient(135deg,#B57BFF 0 42%,#0A0616 42% 100%)}
+.sw-blue{background:linear-gradient(135deg,#5AA9FF 0 42%,#071A3E 42% 100%)}
 .pick-h{font-size:13px;font-weight:800;color:var(--gold2);margin:14px 2px 2px}
 .font-grid,.shape-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .font-pick,.shape-pick{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);
@@ -272,6 +273,10 @@ html[data-theme="violet"]{--bg:#0A0616;--bg2:#0F0920;--card:#150D2B;--card2:#1B1
   --gold:#B57BFF;--gold2:#D9BCFF;--crimson:#6C2BD9;--teal:#1E7F7A;
   --line:rgba(181,123,255,.26);--text:#F3EEFF;--muted:#B3A6C9;
   --glow1:rgba(181,123,255,.18);--glow2:rgba(108,43,217,.18)}
+html[data-theme="blue"]{--bg:#071A3E;--bg2:#0A2350;--card:#0F2C62;--card2:#143674;
+  --gold:#5AA9FF;--gold2:#A8CFFF;--crimson:#1B4AA8;--teal:#1E7F7A;
+  --line:rgba(90,169,255,.24);--text:#EDF3FF;--muted:#A6BCDD;
+  --glow1:rgba(90,169,255,.22);--glow2:rgba(27,74,168,.26)}
 html[data-theme="light"]{--bg:#F6F2E8;--bg2:#FFFFFF;--card:#FFFFFF;--card2:#FBF7EE;
   --gold:#8A5F12;--gold2:#6E4A0E;--crimson:#9B2233;--line:rgba(168,118,28,.22);--text:#1C1A16;--muted:#5E5748;
   --glow1:rgba(176,27,46,.10);--glow2:rgba(233,185,73,.18);
@@ -440,3 +445,27 @@ html[data-theme="light"] .pmt{background:rgba(255,255,255,.86);color:#2A2318}
 .recchip .av{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);background:var(--card2)}
 .recchip .av-empty{display:block;background:var(--card2)}
 .recchip .recname{max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---- sizing pass: tighten what spends height without carrying weight ---- */
+.topbar{padding:7px 14px}
+.welcome{margin:7px 14px 3px;padding:8px 12px;font-size:13px}
+.ib-wrap{margin:7px 14px 0}
+.installbar{padding:9px 12px;gap:10px;border-radius:16px}
+.ib-icon{width:36px;height:36px;border-radius:10px}
+.ib-txt b{font-size:13.5px}
+.ib-txt span{font-size:11px}
+.ib-btn{padding:7px 12px;font-size:12.5px;border-radius:10px}
+.ib-apk{margin-top:4px;font-size:11px}
+.section-head{margin-bottom:6px}
+.section-head h2{font-size:16px;gap:7px}
+.section-head h2 span{width:4px;height:15px}
+.section-head a{font-size:12px}
+.rail{gap:10px;padding:2px 14px 8px}
+.poster{width:136px}
+.poster .pt{font-size:11.5px}
+.poster .pb,.poster .pm{font-size:9px;padding:2px 6px;top:6px}
+.pmt{font-size:10px;padding:2px 6px}
+.tiles{gap:8px}
+.tile{padding:11px 10px}
+.tile b{font-size:13.5px;margin-bottom:3px}
+.tile span{font-size:11px}
