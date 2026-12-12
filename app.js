@@ -54,7 +54,7 @@ CATKEYS.forEach(c=>{
   LIB[c].forEach(it=>{ it.t=cleanTxt(it.t); });
 });
 (LIB.series||[]).forEach(s=>{ (s.eps||[]).forEach(e=>{e.t=cleanTxt(e.t);}); s.eps=(s.eps||[]).filter(e=>e.t); });
-['films','series','kids','programs','mervat','researchers','poems','iran','docs','duas','lectures','quran','archive','adhan','new','marja','zaidi'].forEach(c=>(LIB[c]||[]).forEach(it=>addItem(it,c)));
+['films','series','kids','programs','mervat','researchers','poems','iran','docs','duas','lectures','quran','archive','adhan','new','marja','zaidi','anthem'].forEach(c=>(LIB[c]||[]).forEach(it=>addItem(it,c)));
 (LIB.shrine||[]).forEach(it=>addItem(it,'shrine'));
 (LIB.alawi||[]).forEach(it=>addItem(it,'alawi'));
 (LIB.abbas||[]).forEach(it=>addItem(it,'abbas'));
@@ -482,6 +482,18 @@ function viewSeries(id){
 }
 
 function posterZaidi(it){ return posterEl(it.id, it.t, 'رئيس الوزراء', it.d||'', ()=>play(it.id)); }
+function viewAnthem(){
+  clear();
+  app.appendChild(Object.assign(el('div','page-head'),{innerHTML:'<h1>النشيد الوطني العراقي</h1><p>«موطني» — تشغيل مباشر جوه التطبيق</p>'}));
+  const box=el('div','anthem');
+  box.innerHTML='<div class="anthem-mark">&#9788;</div>'
+    +'<h2>موطني</h2>'
+    +'<p class="anthem-sub">النشيد الوطني لجمهورية العراق · مدة 1:45</p>'
+    +'<audio id="anthem-audio" controls preload="metadata" src="media/mawtini.mp3"></audio>'
+    +'<p class="anthem-lic">التسجيل من أداء <b>United States Navy Band</b>، والملف في <b>الملكية العامة (Public domain)</b> على ويكيميديا كومنز. ده مش تسجيل حكومي عراقي، وبنشره هنا بترخيصه.</p>';
+  app.appendChild(box);
+}
+
 function viewZaidi(){
   clear();
   const list=LIB.zaidi||[];
@@ -492,6 +504,8 @@ function viewZaidi(){
   const s=el('section','section'); s.appendChild(sectionHead('قرارات ولقاءات'));
   const g=el('div','pgrid'); list.forEach(function(x){ g.appendChild(posterZaidi(x)); }); s.appendChild(g); app.appendChild(s);
   app.appendChild(el('div','note','كل المقاطع من المكتب الإعلامي لرئيس الوزراء على يوتيوب، وبتتحدّث من مصدرها الرسمي.'));
+  const an=el('a','tile wide'); an.href='#/anthem'; an.innerHTML='<b>النشيد الوطني العراقي</b><span>«موطني» — اسمعه من جوه التطبيق</span>';
+  const sec=el('section','section'); sec.appendChild(sectionHead('النشيد الوطني')); sec.appendChild(an); app.appendChild(sec);
 }
 
 function viewLive(){
@@ -1084,7 +1098,7 @@ function viewHome2(){
   /* 5 — tiles, then the official-shrine rails. */
   const tiles=el('div','tiles');
   [['#/talks','محاضرات ومناظرات','محاضرات، مناقشات ومناظرات'],['#/shrine','العتبة الحسينية المقدسة',SHRINE.length+' مادة رسمية'],['#/alawi','العتبة العلوية المقدسة',((LIB.alawi||[]).length)+' مادة رسمية'],
-   ['#/zaidi','علي فالح الزيدي','قرارات ولقاءات رئيس الوزراء'],['#/cat/reciters','رواديد',RECITERS.length+' رادود'],['#/cat/films','أفلام ومسلسلات',((LIB.films||[]).length+SERIES.length)+' عمل']].forEach(function(t){
+   ['#/zaidi','علي فالح الزيدي','قرارات ولقاءات رئيس الوزراء'],['#/anthem','النشيد الوطني','موطني — تشغيل مباشر'],['#/cat/reciters','رواديد',RECITERS.length+' رادود'],['#/cat/films','أفلام ومسلسلات',((LIB.films||[]).length+SERIES.length)+' عمل']].forEach(function(t){
     const a=el('a','tile',`<b>${esc(t[1])}</b><span>${esc(t[2])}</span>`); a.href=t[0]; tiles.appendChild(a);
   });
   const st=el('section','section'); st.appendChild(sectionHead('تصفح بسرعة')); st.appendChild(tiles); app.appendChild(st);
@@ -1149,6 +1163,7 @@ function route(){
   if(parts[0]==='home2') return viewHome2();
   if(parts[0]==='live') return viewLive();
   if(parts[0]==='zaidi') return viewZaidi();
+  if(parts[0]==='anthem') return viewAnthem();
   if(parts[0]==='index') return viewIndex();
   if(parts[0]==='favs') return viewFavs();
   if(parts[0]==='about') return viewAbout();
