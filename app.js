@@ -464,6 +464,9 @@ function viewAlawi(){
 }
 
 function viewSeries(id){
+  /* الهاش بيرجّع المعرّف مشفّر (%D8%AD…) لأن معظم معرّفات المسلسلات عربية،
+     فبنفكّه هنا زي viewSpeaker، وإلا ٢٥ مسلسل من ٣٠ بيرجعوا للقائمة */
+  try{ id=decodeURIComponent(id||''); }catch(e){}
   const s=SERIES.find(x=>x.id===id); clear();
   if(!s){location.hash='#/cat/series'; return;}
   const hero=el('section','series-hero');
