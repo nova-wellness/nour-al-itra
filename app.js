@@ -832,26 +832,153 @@ function themeSheet(){
 }
 
 /* ---------- محاضرات ومناقشات ومناظرات ---------- */
-function viewTalks(){
-  clear();
-  const talks=(LIB.lectures||[]);
-  const debates=(LIB.programs||[]).concat(LIB.researchers||[]).concat(LIB.mervat||[]).concat(LIB.abbas||[]).concat(LIB.alawi||[]);
-  app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>محاضرات ومناظرات</h1><p>${talks.length} محاضرة و${debates.length} مناقشة ومناظرة — الأحدث أولاً</p>`}));
-  const all=talks.concat(debates);
-  const f=el('div','filters');
-  let active='الكل';
-  ['الكل','محاضرات','مناقشات ومناظرات'].forEach(function(name){
-    const b=el('button',name===active?'on':'',name); b.type='button';
-    b.onclick=function(){ active=name; Array.from(f.children).forEach(function(x){x.classList.toggle('on',x===b);}); paint(); };
-    f.appendChild(b);
+/* ---------- people behind the talks archive ---------- */
+const HONOR_SCHOLAR=['العلامة الشيخ','سماحة الشيخ','سماحة السيد','العلامة','الشيخ','السيد','الخطيب','الدكتور','المهندس'];
+const HONOR_RADOD=['الرادود','الميرزا','الملا','الشبل','الحاج','الشاعر'];
+const CHANNEL_PEOPLE={
+  'نورهان الشيخ — القناة الرسمية':{name:'نورهان الشيخ',kind:'scholar'},
+  'عليون — محاضرات د. ميرفت عمد':{name:'د. ميرفت عمد',kind:'scholar'},
+  'نعرف — سلسلة الخلافة مع د. إبراهيم العسال':{name:'د. إبراهيم العسال',kind:'scholar'},
+  'محمد البصري':{name:'محمد البصري',kind:'scholar'}
+};
+function talkName(t){
+  t=(t||'').trim();
+  const pairs=[];
+  HONOR_SCHOLAR.forEach(function(h){pairs.push([h,'scholar']);});
+  HONOR_RADOD.forEach(function(h){pairs.push([h,'radood']);});
+  let kind=null, guard=0;
+  while(guard++<3){
+    let hit=false;
+    for(let i=0;i<pairs.length;i++){
+      const h=pairs[i][0];
+      if(t.indexOf(h+' ')===0){ t=t.slice(h.length+1); kind=pairs[i][1]; hit=true; break; }
+    }
+    if(!hit) break;
+  }
+  if(kind){
+    let rest=t;
+    let cut=rest.split(/\s+[-–—_|:،]\s+|[_|:،]|\s{2,}/)[0].trim();
+    cut=cut.replace(/[\u064B-\u0652\u0640]/g,'').replace(/\s*\(.*?\)\s*/g,' ').replace(/\s*[0-9٠-٩]{4}.*$/,'').replace(/\s+/g,' ').trim();
+    if(cut.length<5||cut.length>26) return null;
+    if(cut.split(' ').length<2) return null;
+    if(/كلمة|محاضرة|درس|مجلس|حديث|تفسير|رمضان|محرم|عاشوراء|ليلة|ذكرى|مقطع|حلقة/.test(cut)) return null;
+    return {name:cut,kind:kind};
+  }
+  return null;
+}
+const TALKALL=(LIB.lectures||[]).concat(LIB.programs||[],LIB.researchers||[],LIB.mervat||[],LIB.abbas||[],LIB.alawi||[]);
+const TALKPEOPLE=(function(){
+  const map={};
+  TALKALL.forEach(function(it){
+    const cp=CHANNEL_PEOPLE[it.ch];
+    const p=cp||talkName(it.t);
+    if(!p) return;
+    if(!map[p.name]) map[p.name]={name:p.name,kind:p.kind,items:[]};
+    map[p.name].items.push(it);
   });
-  app.appendChild(f);
-  const g=el('div','pgrid'); app.appendChild(g);
-  const more=el('button','btn ghost morebtn','تحميل المزيد'); more.type='button'; app.appendChild(more);
-  let shown=0, filtered=[];
-  function paint(){ filtered = active==='محاضرات'?talks : active==='مناقشات ومناظرات'?debates : all; g.innerHTML=''; shown=0; chunk(); }
-  function chunk(){ const next=filtered.slice(shown,shown+30); next.forEach(function(x){g.appendChild(posterTalk(x));}); shown+=next.length; more.style.display=shown<filtered.length?'block':'none'; }
-  more.onclick=chunk; paint();
+  return Object.keys(map).map(function(k){return map[k];}).filter(function(p){return p.items.length>=3;}).sort(function(a,b){return b.items.length-a.items.length;});
+})();
+const TALKPEOPLEMAP={}; TALKPEOPLE.forEach(function(p){TALKPEOPLEMAP[p.name]=p;});
+const TALK_ATTRIBUTED={}; TALKPEOPLE.forEach(function(p){p.items.forEach(function(it){TALK_ATTRIBUTED[it.id]=1;});});
+const OCCASIONS=[
+  ['عاشوراء ومحرم',/عاشوراء|محرم|كربلاء|الطف|الأربعين|عرفة/],
+  ['رمضان',/رمضان|ليلة القدر|الاعتكاف/],
+  ['وفيات وميلاد',/ذكرى|ميلاد|ولادة|شهادة|استشهاد|وفاة|رحيل/],
+  ['الغدير والجمعة',/الغدير|المباهلة|الكساء|الجمعة|جمعة/]
+];
+function talkOccasion(it){
+  const t=it.t||'';
+  for(let i=0;i<OCCASIONS.length;i++){ if(OCCASIONS[i][1].test(t)) return OCCASIONS[i][0]; }
+  return 'مناسبات أخرى';
+}
+function talkKind(it){
+  const t=it.t||'';
+  if(/مناظرة|حوار|ندوة/.test(t)) return 'مناظراته';
+  if(/مناقشة|نقاش|جلسة/.test(t)) return 'مناقضاته';
+  return 'محاضراته';
+}
+function talkPersonCard(p){
+  const cover=(p.items[0]||{}).id||'';
+  const a=el('a','pcard'); a.href='#/speaker/'+encodeURIComponent(p.name);
+  a.innerHTML=(cover?'<img loading="lazy" alt="" src="'+thumb(cover,'mqdefault.jpg')+'">':'<span class="pfall">'+esc(p.name.slice(0,1))+'</span>')
+    +'<b>'+esc(p.name)+'</b><span>'+p.items.length+' مادة</span>';
+  return a;
+}
+function talkGrid(list){
+  const host=el('div',''); app.appendChild(host);
+  const g=el('div','pgrid'); host.appendChild(g);
+  const more=el('button','btn ghost morebtn','تحميل المزيد'); more.type='button'; host.appendChild(more);
+  let shown=0;
+  function chunk(){ const next=list.slice(shown,shown+24); next.forEach(function(x){g.appendChild(posterTalk(x));}); shown+=next.length; more.style.display=shown<list.length?'block':'none'; }
+  more.onclick=chunk; chunk();
+  return host;
+}
+function viewSpeaker(name){
+  clear();
+  const p=TALKPEOPLEMAP[name];
+  if(!p){ location.hash='#/talks'; return; }
+  app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>${esc(p.name)}</h1><p>${p.items.length} مادة · الأحدث أولاً</p>`}));
+  const groups={'محاضراته':[],'مناظراته':[],'مناقضاته':[]};
+  p.items.forEach(function(it){ groups[talkKind(it)].push(it); });
+  const tabs=Object.keys(groups).filter(function(k){return groups[k].length;});
+  if(tabs.length>1){
+    const f=el('div','filters');
+    const host=el('div',''); 
+    tabs.forEach(function(k,i){
+      const b=el('button',i===0?'on':'',k+' ('+groups[k].length+')'); b.type='button';
+      b.onclick=function(){ Array.from(f.children).forEach(function(x){x.classList.toggle('on',x===b);}); host.innerHTML=''; talkGrid(groups[k]); };
+      f.appendChild(b);
+    });
+    app.appendChild(f); app.appendChild(host);
+    talkGrid(groups[tabs[0]]);
+  } else {
+    talkGrid(p.items);
+  }
+}
+function viewTalks(sub){
+  clear();
+  if(sub==='rest'){
+    const rest=TALKALL.filter(function(it){return !TALK_ATTRIBUTED[it.id];});
+    app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>مقاطع من غير اسم</h1><p>${rest.length} مادة — مكتوب فيها المناسبة أو عنوان المجلس، مش اسم الخطيب</p>`}));
+    talkGrid(rest); return;
+  }
+  if(sub&&sub.indexOf('occ:')===0){
+    const name=decodeURIComponent(sub.slice(4));
+    const list=TALKALL.filter(function(it){return talkOccasion(it)===name;});
+    app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>${esc(name)}</h1><p>${list.length} مادة · الأحدث أولاً</p>`}));
+    talkGrid(list); return;
+  }
+  app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>محاضرات ومناظرات</h1><p>${TALKALL.length} مادة — ${TALKPEOPLE.length} خطيب ورادود، ومرتبة كمان حسب المناسبة</p>`}));
+  const newest=TALKALL.slice(0,5);
+  if(newest.length){ const s=el('section','section'); s.appendChild(sectionHead('الأحدث')); s.appendChild(rail(newest.map(posterTalk))); app.appendChild(s); }
+  const scholars=TALKPEOPLE.filter(function(p){return p.kind==='scholar';});
+  const radods=TALKPEOPLE.filter(function(p){return p.kind==='radood';});
+  if(scholars.length){
+    const s=el('section','section'); s.appendChild(sectionHead('الخطباء والعلماء'));
+    const grid=el('div','pcards'); scholars.forEach(function(p){grid.appendChild(talkPersonCard(p));});
+    s.appendChild(grid); app.appendChild(s);
+  }
+  if(radods.length){
+    const s=el('section','section'); s.appendChild(sectionHead('رواديد ومجالس'));
+    const grid=el('div','pcards'); radods.slice(0,12).forEach(function(p){grid.appendChild(talkPersonCard(p));});
+    s.appendChild(grid); app.appendChild(s);
+  }
+  const occ={}; TALKALL.forEach(function(it){ const k=talkOccasion(it); occ[k]=(occ[k]||0)+1; });
+  const s2=el('section','section'); s2.appendChild(sectionHead('حسب المناسبة'));
+  const band=el('div','occband');
+  OCCASIONS.map(function(o){return o[0];}).concat(['مناسبات أخرى']).forEach(function(k){
+    if(!occ[k]) return;
+    const a=el('a','occb'); a.href='#/talks/occ:'+encodeURIComponent(k);
+    a.innerHTML='<b>'+esc(k)+'</b><span>'+occ[k]+' مادة</span>';
+    band.appendChild(a);
+  });
+  s2.appendChild(band); app.appendChild(s2);
+  const restN=TALKALL.length-Object.keys(TALK_ATTRIBUTED).length;
+  if(restN>0){
+    const a=el('a','tile wide'); a.href='#/talks/rest';
+    a.innerHTML='<b>مقاطع من غير اسم</b><span>'+restN+' مادة — مجالس ومناسبات مش مكتوب فيها اسم الخطيب</span>';
+    const s3=el('section','section'); s3.appendChild(sectionHead('الباقي')); s3.appendChild(a); app.appendChild(s3);
+  }
 }
 
 /* ---------- proposed home (preview only, not wired to #/home yet) ---------- */
@@ -939,7 +1066,8 @@ function route(){
   if(parts[0]==='scholar') return viewScholar(parts[1]);
   if(parts[0]==='reciter') return viewReciter(parts[1]);
   if(parts[0]==='shrine') return viewShrine();
-  if(parts[0]==='talks') return viewTalks();
+  if(parts[0]==='talks') return viewTalks(parts[1]);
+  if(parts[0]==='speaker') return viewSpeaker(decodeURIComponent(parts[1]||''));
   if(parts[0]==='alawi') return viewAlawi();
   if(parts[0]==='home2') return viewHome2();
   if(parts[0]==='live') return viewLive();

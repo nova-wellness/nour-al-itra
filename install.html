@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>تثبيت نور العترة على الموبايل</title>
+<title>تثبيت نور العترة</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -14,115 +14,109 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#08090C;--gold:#E9B949;--gold2:#F7D98B;--crimson:#B01B2E;--text:#F4F0E7;--muted:#98A0AE;--line:rgba(233,185,73,.16);--ok:#3FBF7F}
+:root{--bg:#08090C;--gold:#E9B949;--gold2:#F7D98B;--text:#F4F0E7;--muted:#98A0AE;--line:rgba(233,185,73,.16);--ok:#3FBF7F}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(900px 480px at 85% -8%,rgba(176,27,46,.20),transparent 62%),radial-gradient(800px 420px at 8% 4%,rgba(233,185,73,.10),transparent 60%),var(--bg);
- color:var(--text);font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.75;-webkit-font-smoothing:antialiased}
-.wrap{max-width:560px;margin:0 auto;padding:24px 18px 48px}
-.brand{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:18px}
-.brand img{width:64px;height:64px;border-radius:16px;box-shadow:0 10px 26px rgba(0,0,0,.5)}
-.brand h1{font-size:20px;margin:0;font-weight:800;color:var(--gold2)}
-.brand p{margin:0;font-size:12.5px;color:var(--muted)}
-.card{background:linear-gradient(160deg,#12151D,#0B0D12);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 16px 40px rgba(0,0,0,.45)}
-.btn{display:block;width:100%;border:0;font-family:inherit;text-align:center;text-decoration:none;background:linear-gradient(90deg,var(--gold),#c8912b);color:#1a1206;font-weight:800;font-size:17px;
- padding:16px;border-radius:999px;margin:6px 0 10px;box-shadow:0 12px 28px rgba(233,185,73,.22);cursor:pointer}
-.btn.ghost{background:transparent;color:var(--gold2);border:1px solid var(--line);box-shadow:none;font-size:15px;padding:13px}
-.meta{text-align:center;font-size:12.5px;color:var(--muted);margin:0}
-h2{font-size:16px;margin:0 0 10px;color:var(--gold2);font-weight:800}
-ol{margin:0;padding-inline-start:22px}
-ol li{margin-bottom:10px;font-size:15px}
-b{color:#fff}
-.warn{font-size:13.5px;color:#f0d9a8;background:rgba(233,185,73,.07);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:6px}
-.ok{font-size:14px;color:var(--ok);background:rgba(63,191,127,.08);border:1px solid rgba(63,191,127,.3);border-radius:14px;padding:12px 14px;margin-top:8px;text-align:center}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(900px 480px at 85% -8%,rgba(176,27,46,.20),transparent 62%),radial-gradient(800px 420px at 8% 4%,rgba(233,185,73,.10),transparent 60%),var(--bg);
+ color:var(--text);font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased}
+.wrap{width:100%;max-width:520px;padding:24px 18px 40px;text-align:center}
+.brand{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:26px}
+.brand img{width:60px;height:60px;border-radius:15px;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+.brand h1{font-size:21px;margin:0;font-weight:800;color:var(--gold2)}
+.brand p{margin:0;font-size:12px;color:var(--muted)}
+.big{display:block;width:100%;border:0;font-family:inherit;cursor:pointer;
+ background:linear-gradient(90deg,var(--gold),#c8912b);color:#1a1206;font-weight:800;font-size:20px;
+ padding:22px 18px;border-radius:999px;box-shadow:0 16px 36px rgba(233,185,73,.26)}
+.big:active{transform:translateY(1px)}
+.line{margin:14px 0 0;font-size:14px;color:var(--muted)}
+.ok{margin:14px 0 0;font-size:15px;color:var(--ok);font-weight:700}
 .hide{display:none}
-details{margin-top:4px}
-summary{cursor:pointer;font-size:14px;color:var(--gold2);font-weight:700;list-style:none}
+details{margin-top:34px;text-align:right}
+summary{cursor:pointer;list-style:none;font-size:13.5px;font-weight:700;color:var(--muted);text-align:center}
 summary::-webkit-details-marker{display:none}
-summary::before{content:"›";display:inline-block;margin-inline-end:6px;transition:transform .2s}
-details[open] summary::before{transform:rotate(90deg)}
-.foot{text-align:center;font-size:12px;color:var(--muted);margin-top:18px}
+summary::after{content:" +"}
+details[open] summary::after{content:" –"}
+.card{background:linear-gradient(160deg,#12151D,#0B0D12);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+h2{font-size:14.5px;margin:0 0 8px;color:var(--gold2);font-weight:800}
+ol{margin:0;padding-inline-start:20px}
+ol li{margin-bottom:9px;font-size:14px}
+b{color:#fff}
+.warn{font-size:13px;color:#f0d9a8;background:rgba(233,185,73,.07);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
+.apk{display:block;text-align:center;text-decoration:none;border:1px solid var(--line);color:var(--gold2);
+ font-weight:800;font-size:14px;padding:12px;border-radius:12px;margin-top:4px}
+.foot{text-align:center;font-size:11.5px;color:var(--muted);margin-top:18px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="brand">
     <img src="icon-d-rosette.png" alt="نور العترة">
-    <div><h1>نور العترة</h1><p>نسخة الموبايل — أيقونة على الشاشة زي أي تطبيق</p></div>
+    <div><h1>نور العترة</h1><p>أيقونة على شاشتك، زي أي تطبيق</p></div>
   </div>
 
-  <div class="card">
-    <h2>التثبيت على شاشتك</h2>
-    <p style="margin:0 0 10px;font-size:14.5px">ده الطريق الأسهل: أيقونة حقيقية على الشاشة، بدون تحميل ملف ولا رسالة «التثبيت محظور».</p>
-    <button class="btn" id="pwa-btn" type="button">ثبّت التطبيق على شاشتك</button>
-    <p class="meta" id="pwa-note">افتح الصفحة دي من كروم على الأندرويد، واضغط الزرار.</p>
-    <div class="ok hide" id="pwa-ok">التطبيق متثبت على شاشتك بالفعل. افتحه من الأيقونة.</div>
-    <div class="hide" id="pwa-ios">
-      <ol>
-        <li>اضغط زرار المشاركة في سفاري (المربع اللي فيه سهم لفوق).</li>
-        <li>اختار <b>«إضافة إلى الشاشة الرئيسية»</b>.</li>
-        <li>اضغط <b>«إضافة»</b>. الأيقونة هتظهر على الشاشة.</li>
-      </ol>
-    </div>
-    <div class="hide" id="pwa-manual">
-      <ol>
+  <button class="big" id="pwa-btn" type="button">ثبّت التطبيق على شاشتك</button>
+  <p class="line" id="pwa-note">دوسة واحدة.</p>
+  <div class="ok hide" id="pwa-ok">متثبت على شاشتك بالفعل. افتحه من الأيقونة.</div>
+
+  <details id="more">
+    <summary>تفاصيل</summary>
+    <div class="card" id="howcard">
+      <h2>لو الزرار مش شغال</h2>
+      <ol id="manual-steps">
         <li>افتح القائمة (التلات نقط) في كروم.</li>
         <li>اختار <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</li>
       </ol>
-      <div class="warn">لو مش لاقي الاختيار ده، جرّب كروم على الأندرويد، أو استخدم ملف الـ APK اللي تحت.</div>
+      <div class="warn hide" id="ios-warn">على الآيفون: زرار المشاركة في سفاري ← <b>«إضافة إلى الشاشة الرئيسية»</b> ← <b>«إضافة»</b>.</div>
     </div>
-  </div>
 
-  <div class="card">
-    <h2>نسخة APK</h2>
-    <p style="margin:0 0 10px;font-size:14px">ملف تنزيل عادي. بيدّي نفس التطبيق، بس الأندرويد بيسأل على السماح بالتثبيت من مصدر غير المتجر، وبعض الموبايلات بتخاف منه.</p>
-    <a class="btn ghost" href="apk/NourAlItra-2.0.apk" download>حمّل ملف APK (3.2 ميجا)</a>
-    <details>
-      <summary>خطوات تثبيت ملف الـ APK</summary>
+    <div class="card">
+      <h2>نسخة APK</h2>
+      <a class="apk" href="apk/NourAlItra-2.0.apk" download>حمّل ملف APK (3.2 ميجا)</a>
       <ol style="margin-top:10px">
-        <li>افتح الملف اللي نزل في شريط الإشعارات أو في مجلد <b>Downloads</b>.</li>
-        <li>لو ظهرت رسالة <b>«التثبيت محظور»</b>، اضغط <b>الإعدادات</b> واسمح للمتصفح بـ <b>«السماح من هذا المصدر»</b>، وبعدها ارجع واضغط تثبيت.</li>
-        <li>لو جوجل بلاي حذّرك إن التطبيق مش من المتجر، اضغط <b>«تثبيت على أي حال»</b>.</li>
-        <li>افتح التطبيق، ووافق على التلاتة اللي هيطلبهم: <b>الإشعارات</b>، و<b>المنبه الدقيق</b>، و<b>تشغيل في الخلفية بدون قيود البطارية</b>.</li>
+        <li>افتح الملف من شريط الإشعارات أو مجلد <b>Downloads</b>.</li>
+        <li>لو ظهرت <b>«التثبيت محظور»</b>: <b>الإعدادات</b> ← اسمح للمتصفح بـ<b>«السماح من هذا المصدر»</b> ← ارجع واضغط تثبيت.</li>
+        <li>لو جوجل بلاي حذّر: <b>«تثبيت على أي حال»</b>.</li>
+        <li>افتح التطبيق ووافق على <b>الإشعارات</b> و<b>المنبه الدقيق</b> و<b>تشغيل في الخلفية بدون قيود البطارية</b>.</li>
       </ol>
-      <div class="warn">التلاتة دول هما اللي بيخلوا الأذان يشتغل والتطبيق مقفول. من غيرهم شاومي وأوبو وسامسونج ممكن يأخروا الأذان أو يقفلوه.</div>
-    </details>
-  </div>
+      <div class="warn">التلاتة دول هما اللي بيخلوا الأذان يشتغل والتطبيق مقفول.</div>
+    </div>
 
-  <div class="card">
-    <h2>مواقيت الصلاة</h2>
-    <p style="margin:0;font-size:14.5px">التطبيق بيحسب المواقيت على الجهاز نفسه، من غير إنترنت، بطريقة الشيعة الإمامية (فجر ١٦°، عشاء ١٤°، مغرب ٤°). المدن: كربلاء، النجف، البصرة، السماوة، بغداد. الأذان بصوت حسين صبحدل.</p>
-  </div>
+    <div class="card">
+      <h2>مواقيت الصلاة</h2>
+      <p style="margin:0;font-size:13.5px">حساب على الجهاز من غير إنترنت، طريقة الشيعة الإمامية (فجر ١٦°، عشاء ١٤°، مغرب ٤°). المدن: كربلاء، النجف، البصرة، السماوة، بغداد. الأذان بصوت حسين صبحدل.</p>
+    </div>
+  </details>
 
-  <div class="foot">نور العترة — كل المواد من القنوات الرسمية على يوتيوب. التطبيق لا يستضيف أي فيديو.</div>
+  <div class="foot">كل المواد من القنوات الرسمية على يوتيوب. التطبيق لا يستضيف أي فيديو.</div>
 </div>
 <script>
 (function(){
   var btn=document.getElementById('pwa-btn'), note=document.getElementById('pwa-note'),
-      ok=document.getElementById('pwa-ok'), ios=document.getElementById('pwa-ios'),
-      manual=document.getElementById('pwa-manual'), deferred=null;
-  function state(s){
-    btn.classList.toggle('hide', s==='installed'||s==='done');
-    note.classList.toggle('hide', s==='installed'||s==='done');
-    ok.classList.toggle('hide', !(s==='installed'||s==='done'));
-    ios.classList.toggle('hide', s!=='ios');
-    manual.classList.toggle('hide', s!=='manual');
+      ok=document.getElementById('pwa-ok'), more=document.getElementById('more'),
+      iosWarn=document.getElementById('ios-warn'), steps=document.getElementById('manual-steps'),
+      deferred=null;
+  function installed(){
+    btn.classList.add('hide'); note.classList.add('hide'); ok.classList.remove('hide');
   }
   var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true;
-  window.addEventListener('beforeinstallprompt', function(e){
-    e.preventDefault(); deferred=e;
-    btn.classList.remove('hide'); note.classList.remove('hide');
-    manual.classList.add('hide');
-  });
-  btn.addEventListener('click', function(){
-    if(!deferred){ state('manual'); return; }
-    deferred.prompt();
-    deferred.userChoice.then(function(c){ if(c && c.outcome==='accepted'){ state('done'); } deferred=null; });
-  });
-  window.addEventListener('appinstalled', function(){ state('done'); });
-  if(standalone){ state('installed'); return; }
   var ua=navigator.userAgent||'';
-  if(/iPad|iPhone|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1)){ state('ios'); return; }
-  setTimeout(function(){ if(!deferred && !standalone){ state('manual'); } }, 2500);
+  var isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault(); deferred=e; note.textContent='دوسة واحدة.';
+  });
+  btn.addEventListener('click',function(){
+    if(!deferred){ more.open=true; return; }
+    deferred.prompt();
+    deferred.userChoice.then(function(c){ if(c&&c.outcome==='accepted') installed(); deferred=null; });
+  });
+  window.addEventListener('appinstalled',installed);
+  if(standalone){ installed(); return; }
+  if(isIOS){
+    btn.textContent='ثبّتها من سفاري';
+    note.textContent='زرار المشاركة ← إضافة إلى الشاشة الرئيسية.';
+    iosWarn.classList.remove('hide');
+    steps.classList.add('hide');
+  }
 })();
 </script>
 </body>

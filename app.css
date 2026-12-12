@@ -456,15 +456,6 @@ html[data-theme="light"] .pmt{background:rgba(255,255,255,.86);color:#2A2318}
 .ib-txt span{font-size:11px}
 .ib-btn{padding:7px 12px;font-size:12.5px;border-radius:10px}
 .ib-apk{margin-top:4px;font-size:11px}
-.section-head{margin-bottom:6px}
-.section-head h2{font-size:16px;gap:7px}
-.section-head h2 span{width:4px;height:15px}
-.section-head a{font-size:12px}
-.rail{gap:10px;padding:2px 14px 8px}
-.poster{width:136px}
-.poster .pt{font-size:11.5px}
-.poster .pb,.poster .pm{font-size:9px;padding:2px 6px;top:6px}
-.pmt{font-size:10px;padding:2px 6px}
 .tiles{gap:8px}
 .tile{padding:11px 10px}
 .tile b{font-size:13.5px;margin-bottom:3px}
@@ -479,3 +470,15 @@ html[data-theme="light"] .pmt{background:rgba(255,255,255,.86);color:#2A2318}
   color:var(--text);font-family:inherit;font-size:14px;outline:none}
 .fsearch input:focus{border-color:var(--gold)}
 .fsearch input::placeholder{color:var(--muted)}
+/* ---- talks rebuilt around people ---- */
+.pcards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pcard{display:block;text-decoration:none;color:var(--text);border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;background:var(--card)}
+.pcard img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.pcard b{display:block;font-size:13px;font-weight:800;padding:8px 10px 2px}
+.pcard span{display:block;font-size:11.5px;color:var(--muted);padding:0 10px 9px}
+.pcard .pfall{display:grid;place-items:center;width:100%;aspect-ratio:16/10;font-size:34px;font-weight:800;color:var(--gold);background:linear-gradient(150deg,rgba(233,185,73,.14),rgba(0,0,0,.2))}
+.occband{display:grid;gap:8px}
+.occb{display:flex;align-items:center;justify-content:space-between;text-decoration:none;color:var(--text);
+ border:1px solid var(--line);border-radius:var(--r2);padding:13px 14px;background:linear-gradient(150deg,rgba(233,185,73,.14),rgba(0,0,0,.12))}
+.occb b{font-size:14.5px;font-weight:800}
+.occb span{font-size:12px;color:var(--muted);font-weight:700}
