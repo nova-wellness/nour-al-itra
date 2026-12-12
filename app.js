@@ -357,38 +357,12 @@ function viewCat(key,params){
   }
   if(key==='films'){
     const fl=(LIB.films||[]);
-    app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>أفلام</h1><p>${fl.length} فيلم مختار — مشاهدة كاملة من القنوات الرسمية</p>`}));
-    const box=el('div','fsearch');
-    box.innerHTML='<input id="fsearch" type="search" placeholder="دوّر على فيلم بالاسم" autocomplete="off" aria-label="بحث في الأفلام">';
-    app.appendChild(box);
-    const host=el('div','fhost'); app.appendChild(host);
-    const GROUPS=[['سير ذاتية',/سيرة|حياة/],
-      ['أهل البيت',/أهل البيت|الحسين|الحسن|الزهراء|فاطمة|العباس|زينب|السجاد|الباقر|الصادق|الكاظم|الرضا|الجواد|العسكري|المهدي|كربلاء|الطف|النجف/],
-      ['الأنبياء والرسل',/نبي|رسول|إبراهيم|موسى|عيسى|يوسف|نوح|آدم|يونس|داود|داوود|سليمان|محمد/],
-      ['تاريخ إسلامي',/تاريخ|معركة|فتح|دولة|خلافة|عصر|هجرة/]];
-    function draw(q){
-      host.innerHTML='';
-      const list=q?fl.filter(x=>(((x.t||'')+' '+(x.ch||'')).indexOf(q)>=0)):fl;
-      if(!list.length){ const p=el('p','muted'); p.textContent='مفيش فيلم بالاسم ده.'; host.appendChild(p); return; }
-      if(q){ const g=el('div','pgrid'); list.forEach(x=>g.appendChild(posterFilm(x))); host.appendChild(g); return; }
-      const used={};
-      GROUPS.forEach(function(gr){
-        const sub=list.filter(function(x){ if(used[x.id]) return false; if(!gr[1].test(x.t||'')) return false; used[x.id]=1; return true; });
-        if(!sub.length) return;
-        const sec=el('section','section');
-        sec.appendChild(Object.assign(el('div','section-head'),{innerHTML:'<h2><span></span>'+gr[0]+' <small class="cnt">'+sub.length+'</small></h2>'}));
-        const g=el('div','pgrid'); sub.forEach(x=>g.appendChild(posterFilm(x))); sec.appendChild(g); host.appendChild(sec);
-      });
-      const rest=list.filter(function(x){return !used[x.id];});
-      if(rest.length){
-        const sec=el('section','section');
-        sec.appendChild(Object.assign(el('div','section-head'),{innerHTML:'<h2><span></span>أفلام أخرى <small class="cnt">'+rest.length+'</small></h2>'}));
-        const g=el('div','pgrid'); rest.forEach(x=>g.appendChild(posterFilm(x))); sec.appendChild(g); host.appendChild(sec);
-      }
+    app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>أفلام</h1><p>${fl.length} فيلم — مشاهدة كاملة من القنوات الرسمية</p>`}));
+    if(fl.length){
+      const f0=fl[0];
+      app.appendChild(spotlightEl(f0,{kick:'الفيلم المختار',tags:[{t:'فيلم',cls:'hot'},f0.d,f0.ch]}));
     }
-    draw('');
-    const inp=$('#fsearch'); if(inp) inp.oninput=function(){ draw(this.value.trim()); };
-    return;
+    const g=el('div','pgrid'); fl.forEach(x=>g.appendChild(posterFilm(x))); app.appendChild(g); return;
   }
   const meta=CATS[key]||{title:key,sub:''};
   const list=(LIB[key]||[]);
