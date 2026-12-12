@@ -85,6 +85,7 @@ var _r=JSON.parse(localStorage.getItem('ni_rad'));if(_r)document.documentElement
       <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
   </div>
+  <div id="search-filters" class="filters search-filters"></div>
   <div id="search-results" class="grid"></div>
 </div>
 
@@ -103,6 +104,7 @@ var _r=JSON.parse(localStorage.getItem('ni_rad'));if(_r)document.documentElement
     <h2 id="player-name"></h2>
     <p id="player-sub"></p>
     <div class="player-actions">
+      <button id="btn-resume" class="btn gold hide" type="button">أكمل من حيث توقفت</button>
       <button id="btn-fav" class="btn ghost" type="button">أضف للمفضلة</button>
       <button id="btn-next" class="btn gold hide" type="button">الحلقة التالية</button>
     </div>
@@ -122,6 +124,7 @@ var _r=JSON.parse(localStorage.getItem('ni_rad'));if(_r)document.documentElement
 <script src="data.js"></script>
 <script src="zaidi.js"></script>
 <script src="prayer.js"></script>
+<script src="qibla.js"></script>
 <script src="app.js"></script>
 <script>
 (function(){
