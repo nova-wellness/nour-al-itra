@@ -464,6 +464,9 @@ function viewAlawi(){
 }
 
 function viewSeries(id){
+  /* الهاش بيرجّع المعرّف مشفّر (%D8%AD…) لأن معظم معرّفات المسلسلات عربية،
+     فبنفكّه هنا زي viewSpeaker، وإلا ٢٥ مسلسل من ٣٠ بيرجعوا للقائمة */
+  try{ id=decodeURIComponent(id||''); }catch(e){}
   const s=SERIES.find(x=>x.id===id); clear();
   if(!s){location.hash='#/cat/series'; return;}
   const hero=el('section','series-hero');
@@ -617,6 +620,7 @@ function viewMore(){
   app.appendChild(Object.assign(el('div','page-head'),{innerHTML:'<h1>المزيد</h1><p>أقسام وإعدادات</p>'}));
   const list=el('div','more-list');
   const rows=[
+    ['#/prayer','مواقيت الصلاة','كربلاء والنجف والقاهرة'],
     ['#/index','الفهرس','كل الأقسام وأعدادها'],
     ['#/live','بث مباشر','القنوات الرسمية'],
     ['#/cat/adhan','أذان المراقد','الأذان من العتبات'],
@@ -635,7 +639,9 @@ function viewMore(){
     ['#/gallery','معرض الصور','مشاهد وزخارف وخط'],
     ['install.html','تثبيت التطبيق','نسخة الأندرويد مع الأذان'],
     ['#/favs','المفضلة','ما حفظته للرجوع إليه'],
-    ['#/about','عن التطبيق','المصادر وطريقة العمل']
+    ['#/about','عن التطبيق','المصادر وطريقة العمل'],
+    ['#/kids-lock','وضع الأطفال','شاشة مقفولة للصغار — خروج بالضغط المطوّل أو الرمز'],
+    ['#/tasbih','عداد التسبيح','بيعدّ ويحفظ — بدون إنترنت']
   ];
   rows.forEach(([href,t,s])=>{const a=el('a','',`<div>${esc(t)}<div class="muted">${esc(s)}</div></div><div>‹</div>`); a.href=href; list.appendChild(a);});
   const theme=el('button','',`<div>المظهر<div class="muted">اختر ثيم التطبيق</div></div><div>‹</div>`);
@@ -669,19 +675,120 @@ function viewAbout(){
   app.appendChild(contactBlock());
 }
 
-/* ---------- search ---------- */
-const sheet=$('#search-sheet'), sInput=$('#search-input'), sRes=$('#search-results');
-function norm(s){return String(s||'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[ًٌٍَُِّْـ]/g,'').toLowerCase();}
-function doSearch(q){
-  sRes.innerHTML='';
-  const nq=norm(q).trim(); if(!nq) return;
-  const hits=Object.keys(IDX).filter(id=>{const it=IDX[id]; return norm(it.t).includes(nq)||norm(it.ch).includes(nq);}).slice(0,60);
-  if(!hits.length){sRes.appendChild(el('div','empty','لا نتائج. جرّب كلمة أخرى.')); return;}
-  hits.forEach(id=>sRes.appendChild(card(id)));
+/* ---------- search ----------
+   كل البحث على الجهاز من الفهرس اللي في الذاكرة. بيطابق العنوان والقناة
+   واسم الرادود أو العالم وأي نص وصفي على المادة، مع فلتر أقسام، ومن غير
+   سقف على النتائج (بتترسم 60 في المرة والبقية مع النزول).
+   الحروف اللي الناس بتكتبها بالتبادل بتتطابق: ق/ج، ه/ة، أ/ا/إ، ى/ي، ؤ/و، ئ/ي. */
+const sheet=$('#search-sheet'), sInput=$('#search-input'), sRes=$('#search-results'), sFil=$('#search-filters');
+const AR_FOLD={'أ':'ا','إ':'ا','آ':'ا','ٱ':'ا','ى':'ي','ئ':'ي','ؤ':'و','ة':'ه','ق':'ج','ک':'ك','ی':'ي','ە':'ه'};
+function norm(s){
+  return String(s==null?'':s)
+    .replace(/[\u064B-\u0652\u0640\u200b-\u200f]/g,'')
+    .replace(/[أإآٱىئةقکیە]/g,function(ch){return AR_FOLD[ch]||ch;})
+    .toLowerCase();
 }
-sInput.addEventListener('input',e=>doSearch(e.target.value));
-$('#btn-search').addEventListener('click',()=>{sheet.classList.remove('hide'); setTimeout(()=>sInput.focus(),80);});
-$('#btn-search-close').addEventListener('click',()=>{sheet.classList.add('hide'); sInput.value=''; sRes.innerHTML='';});
+const SEARCH_HAY={};
+const HAY_SKIP={id:1,cat:1,d:1,url:1,ts:1,s:1,n:1,cover:1,seriesId:1,scholar:1};
+function hayOf(id){
+  var v=SEARCH_HAY[id]; if(v!=null) return v;
+  var it=IDX[id]||{}, bits=[it.t,it.ch], k, x;
+  for(k in it){ if(HAY_SKIP[k]) continue; x=it[k]; if(typeof x==='string'&&x) bits.push(x); }
+  if(it.seriesId){ var se=SERIES.find(function(z){return z.id===it.seriesId;}); if(se){ bits.push(se.name,se.ch||''); } }
+  if(it.scholar){ var sc=SCHOLARS.find(function(z){return z.key===it.scholar;}); if(sc){ bits.push(sc.name,sc.sub||''); } }
+  v=norm(bits.join(' ')); SEARCH_HAY[id]=v; return v;
+}
+const SEC_EXTRA={zaidi:'علي فالح الزيدي',anthem:'النشيد الوطني',shrine:'العتبة الحسينية',alawi:'العتبة العلوية',abbas:'العتبة العباسية',new:'جديد'};
+function secLabel(cat){
+  if(CATS[cat]) return CATS[cat].title;
+  if(SEC_EXTRA[cat]) return SEC_EXTRA[cat];
+  if(String(cat).indexOf('scholar-')===0){
+    var k=String(cat).slice(8), sc=SCHOLARS.find(function(z){return z.key===k;});
+    if(sc) return sc.name;
+  }
+  return cat;
+}
+const SEC_COUNT={};
+Object.keys(IDX).forEach(function(id){ var c=IDX[id].cat||''; SEC_COUNT[c]=(SEC_COUNT[c]||0)+1; });
+let sCat='all', sHits=[], sShown=0, sGrid=null, sFoot=null;
+function buildFilters(){
+  if(!sFil || sFil.dataset.built) return;
+  var order=['films','series','kids','programs','mervat','researchers','scholars','reciters','najaf','poems','iran','docs','duas','lectures','quran','adhan','archive','marja','zaidi','anthem','shrine','alawi','abbas','new'];
+  var rest=Object.keys(SEC_COUNT).filter(function(c){ return order.indexOf(c)<0 && SEC_COUNT[c]>0; });
+  rest.sort(function(a,b){ return SEC_COUNT[b]-SEC_COUNT[a]; });
+  var all=document.createElement('button'); all.type='button'; all.className='on'; all.dataset.cat='all';
+  all.textContent='الكل '+TOTAL; sFil.appendChild(all);
+  order.concat(rest).forEach(function(c){
+    if(!SEC_COUNT[c]) return;
+    var b=document.createElement('button'); b.type='button'; b.dataset.cat=c;
+    b.textContent=secLabel(c)+' '+SEC_COUNT[c]; sFil.appendChild(b);
+  });
+  sFil.dataset.built='1';
+  sFil.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('button'):null; if(!b) return;
+    sCat=b.dataset.cat||'all';
+    Array.prototype.forEach.call(sFil.querySelectorAll('button'),function(x){ x.classList.toggle('on',x===b); });
+    doSearch(sInput.value);
+    sheet.scrollTop=0;
+  });
+}
+function moreHits(){
+  if(!sGrid) return;
+  var next=sHits.slice(sShown,sShown+60);
+  next.forEach(function(id){ sGrid.appendChild(card(id)); });
+  sShown+=next.length;
+  if(sFoot) sFoot.remove();
+  sFoot=el('div','srch-foot');
+  if(sShown<sHits.length){
+    var b=el('button','btn ghost','عرض المزيد · باقي '+(sHits.length-sShown)); b.type='button'; b.onclick=moreHits;
+    sFoot.appendChild(b);
+  }
+  sRes.appendChild(sFoot);
+}
+function doSearch(q){
+  buildFilters();
+  sRes.innerHTML=''; sHits=[]; sShown=0; sGrid=null; sFoot=null;
+  var toks=norm(q).trim().split(/\s+/).filter(Boolean);
+  if(!toks.length) return;
+  var scored=[];
+  Object.keys(IDX).forEach(function(id){
+    var it=IDX[id];
+    if(sCat!=='all' && it.cat!==sCat) return;
+    var hay=hayOf(id), nt=norm(it.t), nch=norm(it.ch), score=0, hits=0, titleHits=0;
+    for(var i=0;i<toks.length;i++){
+      var tk=toks[i], ok=false, sc=0;
+      if(nt.indexOf(tk)>=0){ ok=true; sc=4; titleHits++; }
+      if(nch.indexOf(tk)>=0){ ok=true; if(sc<2) sc=2; }
+      if(!ok){
+        if(hay.indexOf(tk)>=0){ ok=true; sc=1; }
+        else if(tk.length>4 && tk.slice(0,2)==='ال' && hay.indexOf(tk.slice(2))>=0){ ok=true; sc=1; }
+      }
+      if(ok){ hits++; score+=sc; }
+    }
+    if(!hits) return;
+    /* اللي فيه كل الكلمات الأول، وبعده اللي العنوان فيه أكتر، وبعده الأحدث */
+    scored.push([hits===toks.length?1:0,titleHits,score,id]);
+  });
+  if(!scored.length){ sRes.appendChild(el('div','empty','لا نتائج. جرّب كلمة أخرى.')); return; }
+  scored.sort(function(a,b){
+    if(b[0]!==a[0]) return b[0]-a[0];
+    if(b[1]!==a[1]) return b[1]-a[1];
+    if(b[2]!==a[2]) return b[2]-a[2];
+    return idRank(b[3])-idRank(a[3]);
+  });
+  sHits=scored.map(function(x){return x[3];});
+  sRes.appendChild(el('div','srch-count', sHits.length+' نتيجة'+(sCat==='all'?'':' في '+esc(secLabel(sCat)))));
+  sGrid=el('div','srch-grid');
+  sRes.appendChild(sGrid);
+  moreHits();
+}
+sInput.addEventListener('input',function(e){ doSearch(e.target.value); });
+sheet.addEventListener('scroll',function(){
+  if(!sHits.length || sShown>=sHits.length) return;
+  if(sheet.scrollTop+sheet.clientHeight>sheet.scrollHeight-400) moreHits();
+});
+$('#btn-search').addEventListener('click',function(){ buildFilters(); sheet.classList.remove('hide'); setTimeout(function(){sInput.focus();},80); });
+$('#btn-search-close').addEventListener('click',function(){ sheet.classList.add('hide'); sInput.value=''; sRes.innerHTML=''; sHits=[]; sShown=0; sGrid=null; sFoot=null; });
 
 /* ---------- player ---------- */
 const player=$('#player'), frame=$('#player-frame');
@@ -691,7 +798,7 @@ function openDetails(id){
   current=id;
   player.classList.remove('hide'); document.body.style.overflow='hidden';
   const fr=$('#player-frame');
-  fr.style.display=''; fr.src=`https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1&hl=ar`;
+  fr.style.display=''; fr.src=`https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1&hl=ar&enablejsapi=1`;
   $('#btn-fav').style.display='';
   $('#player-title').textContent=it.ch||'';
   $('#player-name').textContent=it.t;
@@ -700,6 +807,7 @@ function openDetails(id){
   $('#btn-fav').textContent=favs.indexOf(id)>=0?'★ في المفضلة':'أضف للمفضلة';
   $('#btn-next').classList.add('hide');
   const strip=$('#player-eps'); if(strip) strip.innerHTML='';
+  resumeHook(id);
 }
 
 function play(id){
@@ -708,7 +816,7 @@ function play(id){
   try{ if(!(history.state&&history.state.player)) history.pushState({player:id},'','#'+ (location.hash.replace(/^#/,'')||'/home')); }catch(e){}
   player.classList.remove('hide'); document.body.style.overflow='hidden';
   $('#btn-fav').style.display='';
-  frame.src=`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1&hl=ar&cc_lang_pref=ar`;
+  frame.src=`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1&hl=ar&cc_lang_pref=ar&enablejsapi=1`;
   $('#player-title').textContent=it.ch||'';
   $('#player-name').textContent=it.t;
   $('#player-sub').textContent=(it.d?it.d+' · ':'')+(it.ch||'');
@@ -740,10 +848,13 @@ function play(id){
   }
   const hist=load(STORE.hist,[]).filter(h=>h.id!==id);
   hist.unshift({id:id,ts:Date.now()}); save(STORE.hist,hist.slice(0,40));
+  resumeHook(id);
 }
 $('#btn-player-close').addEventListener('click',closePlayer);
 let closingFromHistory=false;
 function closePlayer(){
+  saveResume();
+  if(rsTick){clearInterval(rsTick);rsTick=null;}
   player.classList.add('hide'); frame.src=''; document.body.style.overflow=''; current=null;
   route();
   if(!closingFromHistory && history.state && history.state.player){ closingFromHistory=true; try{history.back();}catch(e){} }
@@ -1139,6 +1250,11 @@ function route(){
   const [path,qs]=raw.split('?');
   const parts=path.split('/');
   const params={}; (qs||'').split('&').forEach(p=>{const [k,v]=p.split('='); if(k)params[k]=decodeURIComponent(v||'');});
+  /* وضع الأطفال: أي محاولة تنقل برّه الشاشة المقفولة بترجع ليه */
+  if(kidsLocked() && parts[0]!=='kids-lock'){
+    try{ history.replaceState(null,'','#/kids-lock'); }catch(e){}
+    return viewKidsLock();
+  }
   document.querySelectorAll('.tabbar a').forEach(a=>a.classList.remove('active'));
   const tabFor={home:'home',films:'films',series:'series',poems:'poems',live:'live'}[parts[0]]||(parts[0]==='cat'?parts[1]:'more');
   const t=document.querySelector('.tabbar a[data-tab="'+tabFor+'"]');
@@ -1168,6 +1284,9 @@ function route(){
   if(parts[0]==='favs') return viewFavs();
   if(parts[0]==='about') return viewAbout();
   if(parts[0]==='gallery') return viewGallery();
+  if(parts[0]==='prayer') return (window.NIPrayer?window.NIPrayer.render():viewMore());
+  if(parts[0]==='kids-lock') return viewKidsLock();
+  if(parts[0]==='tasbih') return viewTasbih();
   return viewMore();
 }
 const _bb=document.getElementById('btn-back');
@@ -1243,6 +1362,159 @@ if('serviceWorker' in navigator){
 
 const _setBtn=document.getElementById('btn-settings');
 if(_setBtn) _setBtn.addEventListener('click',themeSheet);
+
+/* ---------- أكمل من حيث توقفت ----------
+   بيحفظ الثانية اللي وقفت عندها لكل مادة، ويقترح «أكمل من حيث توقفت»
+   لما تفتحها تاني. بيتكلم مع مشغل يوتيوب عن طريق postMessage، من غير أي
+   تغيير في سلوك المشغل نفسه. */
+const RESUME_KEY='ni_resume';
+function resumeMap(){ return load(RESUME_KEY,{}); }
+let rsTime=0, rsDur=0, rsPending=0, rsTick=null, rsHeard=false;
+function fmtSec(s){ s=Math.max(0,Math.round(s||0)); const m=Math.floor(s/60), r=s%60; return m+':'+(r<10?'0':'')+r; }
+function ytCmd(func,args){ try{ if(frame&&frame.contentWindow) frame.contentWindow.postMessage(JSON.stringify({event:'command',func:func,args:args||[]}),'*'); }catch(e){} }
+function ytListen(){
+  /* يوتيوب بيبعت الأحداث بعد ما يستقبل «listening»، والمشغل بياخد ثانية أو أكتر
+     على الشبكة البطيئة، فبنفضل نطلب منه يسمعنا لحد ما يرد، وبعدها بنسكت. */
+  let n=0; const t=setInterval(function(){
+    if(rsHeard || ++n>30){ clearInterval(t); return; }
+    try{ if(frame&&frame.contentWindow) frame.contentWindow.postMessage('{"event":"listening","id":"nour-al-itra"}','*'); }catch(e){}
+  },400);
+}
+function saveResume(){
+  if(!current) return;
+  const m=resumeMap();
+  const t=Math.round(rsTime||0), d=Math.round(rsDur||0);
+  if(t>=15 && (!d || t<d-20)) m[current]={t:t,d:d,ts:Date.now()};
+  else if(t>0 && d && t>=d-20) delete m[current];
+  const ks=Object.keys(m).sort(function(a,b){return (m[b].ts||0)-(m[a].ts||0);}).slice(0,300);
+  const out={}; ks.forEach(function(k){out[k]=m[k];});
+  save(RESUME_KEY,out);
+}
+function trySeek(){
+  if(!rsPending) return;
+  if(rsDur>0){ const p=rsPending; rsPending=0; ytCmd('seekTo',[p,true]); setTimeout(function(){ytCmd('playVideo',[]);},400); }
+}
+function resumeHook(id){
+  const b=$('#btn-resume'); if(!b) return;
+  rsTime=0; rsDur=0; rsPending=0; rsHeard=false;
+  const saved=resumeMap()[id];
+  if(saved && saved.t>=15 && (!saved.d || saved.t<saved.d-20)){
+    b.classList.remove('hide');
+    b.textContent='أكمل من حيث توقفت · '+fmtSec(saved.t);
+    b.onclick=function(){ rsPending=saved.t; b.classList.add('hide'); trySeek(); };
+  } else b.classList.add('hide');
+  ytListen();
+  if(rsTick) clearInterval(rsTick);
+  rsTick=setInterval(saveResume,10000);
+}
+window.addEventListener('message',function(e){
+  if(!frame || e.source!==frame.contentWindow) return;
+  let d=null; try{ d=JSON.parse(e.data); }catch(err){ return; }
+  if(!d || d.event!=='infoDelivery' || !d.info) return;
+  rsHeard=true;
+  if(typeof d.info.currentTime==='number') rsTime=d.info.currentTime;
+  if(typeof d.info.duration==='number' && d.info.duration>0){ rsDur=d.info.duration; trySeek(); }
+});
+
+/* ---------- وضع الأطفال ----------
+   شاشة مقفولة فيها مواد الأطفال بس، من غير شريط تنقل ولا إعدادات ولا بحث،
+   والخروج بالضغط المطوّل على القفل أو برمز. */
+const KIDS_CODE_KEY='ni_kids_code';
+function kidsLocked(){ return document.body.classList.contains('kids-lock'); }
+function kidsCode(){ return String(load(KIDS_CODE_KEY,'1234')); }
+function enterKidsMode(){ document.body.classList.add('kids-lock'); location.hash='#/kids-lock'; }
+function leaveKidsMode(){ document.body.classList.remove('kids-lock'); if(location.hash==='#/kids-lock') location.hash='#/more'; }
+function kidsCodeSheet(){
+  const old=$('#kids-code-sheet'); if(old) old.remove();
+  const s=el('div','sheet kids-sheet'); s.id='kids-code-sheet';
+  s.innerHTML='<div class="sheet-head"><b>الخروج من وضع الأطفال</b>'
+    +'<button class="icon-btn" id="kids-code-close" type="button" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>'
+    +'<div class="kids-pad-wrap"><p class="kids-pad-h">اكتب رمز الخروج</p><div class="kids-pad" id="kids-pad"></div><p class="kids-pad-err" id="kids-pad-err"></p></div>';
+  document.body.appendChild(s);
+  let entered='';
+  const pad=s.querySelector('#kids-pad'), err=s.querySelector('#kids-pad-err');
+  ['1','2','3','4','5','6','7','8','9','⌫','0','✓'].forEach(function(k){
+    const b=el('button','',k); b.type='button';
+    b.onclick=function(){
+      if(k==='⌫') entered=entered.slice(0,-1);
+      else if(k==='✓'){
+        if(entered===kidsCode()){ s.remove(); leaveKidsMode(); return; }
+        err.textContent='الرمز غلط'; entered=''; return;
+      } else if(entered.length<4) entered+=k;
+      err.textContent=entered.replace(/./g,'•');
+    };
+    pad.appendChild(b);
+  });
+  s.querySelector('#kids-code-close').onclick=function(){ s.remove(); };
+}
+function viewKidsLock(){
+  clear();
+  document.body.classList.add('kids-lock');
+  const all=LIB.kids||[];
+  const bar=el('div','kids-bar');
+  bar.innerHTML='<div><b>وضع الأطفال</b><span>'+all.length+' قصة كرتون — والباقي مقفول</span></div>'
+    +'<button class="kids-exit" id="kids-exit" type="button" aria-label="الخروج من وضع الأطفال">'
+    +'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
+    +'<span>اضغط مطوّل للخروج</span></button>';
+  app.appendChild(bar);
+  const g=el('div','pgrid'); app.appendChild(g);
+  let shown=0, suppress=false;
+  function chunk(){
+    const next=all.slice(shown,shown+36);
+    next.forEach(function(it){ g.appendChild(posterEl(it.id,it.t,'كرتون',it.d||'',function(){play(it.id);})); });
+    shown+=next.length;
+  }
+  chunk();
+  function onScroll(){
+    if(!kidsLocked()){ window.removeEventListener('scroll',onScroll); return; }
+    if(window.innerHeight+window.scrollY>document.body.scrollHeight-700) chunk();
+  }
+  window.addEventListener('scroll',onScroll);
+  const exit=bar.querySelector('#kids-exit');
+  let timer=null;
+  function start(){ if(timer) clearTimeout(timer); timer=setTimeout(function(){ timer=null; suppress=true; leaveKidsMode(); setTimeout(function(){suppress=false;},900); },2500); }
+  function cancel(){ if(timer){ clearTimeout(timer); timer=null; } }
+  exit.addEventListener('pointerdown',start);
+  exit.addEventListener('pointerup',cancel);
+  exit.addEventListener('pointerleave',cancel);
+  exit.addEventListener('pointercancel',cancel);
+  exit.addEventListener('click',function(){ if(suppress||timer) return; kidsCodeSheet(); });
+}
+
+/* ---------- عداد التسبيح ----------
+   عدّاد على الجهاز: يشتغل بدون إنترنت ويحفظ العدّ والجولات. */
+const TAS_KEY='ni_tasbih';
+function tasState(){ return Object.assign({n:0,total:0,round:1,target:33,day:''},load(TAS_KEY,{})); }
+function viewTasbih(){
+  clear();
+  app.appendChild(Object.assign(el('div','page-head'),{innerHTML:'<h1>عداد التسبيح</h1><p>يشتغل بدون إنترنت وبيحفظ عدّك على جهازك</p>'}));
+  const st=tasState();
+  const today=new Date().toISOString().slice(0,10);
+  if(st.day!==today){ st.day=today; st.total=0; save(TAS_KEY,st); }
+  const wrap=el('div','tas');
+  wrap.innerHTML='<button class="tas-btn" id="tas-btn" type="button"><span class="tas-n" id="tas-n">'+st.n+'</span><span class="tas-sub">اضغط للتسبيح</span></button>'
+    +'<div class="tas-line">الجولة <b id="tas-round">'+st.round+'</b> · الهدف <b id="tas-target">'+st.target+'</b> · عدّ النهاردة <b id="tas-total">'+st.total+'</b></div>'
+    +'<div class="tas-actions"><button class="btn ghost" id="tas-target-btn" type="button">تغيير الهدف</button><button class="btn ghost" id="tas-reset" type="button">تصفير العدّ</button></div>'
+    +'<p class="tas-note">العدّ محفوظ على الجهاز لوحده، ومش محتاج نت.</p>';
+  app.appendChild(wrap);
+  const nEl=wrap.querySelector('#tas-n'), rEl=wrap.querySelector('#tas-round'), tEl=wrap.querySelector('#tas-target'), totEl=wrap.querySelector('#tas-total');
+  function paint(){ nEl.textContent=st.n; rEl.textContent=st.round; tEl.textContent=st.target; totEl.textContent=st.total; }
+  wrap.querySelector('#tas-btn').onclick=function(){
+    st.n++; st.total++;
+    if(st.n>=st.target){ st.n=0; st.round++; if(navigator.vibrate) try{navigator.vibrate([25,60,25]);}catch(e){} }
+    else if(navigator.vibrate){ try{navigator.vibrate(10);}catch(e){} }
+    save(TAS_KEY,st); paint();
+  };
+  wrap.querySelector('#tas-target-btn').onclick=function(){
+    const seq=[33,99,100,1000];
+    st.target=seq[(seq.indexOf(st.target)+1)%seq.length]||33;
+    st.n=0; save(TAS_KEY,st); paint();
+  };
+  wrap.querySelector('#tas-reset').onclick=function(){
+    if(!confirm('تصفير العدّ والجولات؟')) return;
+    st.n=0; st.round=1; save(TAS_KEY,st); paint();
+  };
+}
 
 /* ---------- boot ---------- */
 applyTheme(load(STORE.theme,'gold'));
