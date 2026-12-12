@@ -56,6 +56,8 @@ CATKEYS.forEach(c=>{
 (LIB.series||[]).forEach(s=>{ (s.eps||[]).forEach(e=>{e.t=cleanTxt(e.t);}); s.eps=(s.eps||[]).filter(e=>e.t); });
 ['films','series','kids','programs','mervat','researchers','poems','iran','docs','duas','lectures','quran','archive','adhan','new','marja'].forEach(c=>(LIB[c]||[]).forEach(it=>addItem(it,c)));
 (LIB.shrine||[]).forEach(it=>addItem(it,'shrine'));
+(LIB.alawi||[]).forEach(it=>addItem(it,'alawi'));
+(LIB.abbas||[]).forEach(it=>addItem(it,'abbas'));
 
 /* ---------- promo filter ----------
    Some channels mix fundraising and campaign uploads into their catalogue.
@@ -531,6 +533,17 @@ function viewShrine(){
   [...g.querySelectorAll('img')].slice(0,12).forEach(i=>{i.loading='eager';});
 }
 
+function posterAlawi(it){ return posterEl(it.id, it.t, 'العتبة العلوية', it.d||'', ()=>play(it.id)); }
+function viewAlawi(){
+  clear();
+  const list=(LIB.alawi||[]);
+  app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>العتبة العلوية المقدسة</h1><p>${list.length} مادة — القناة الرسمية للعتبة العلوية المقدسة</p>`}));
+  if(list.length) app.appendChild(spotlightEl(list[0],{kick:'الأحدث من العتبة',tags:[list[0].d,'العتبة العلوية المقدسة']}));
+  if(!list.length){ app.appendChild(el('div','empty','القسم قيد التحديث.')); return; }
+  const g=pagedGrid(list,posterAlawi);
+  [...g.querySelectorAll('img')].slice(0,12).forEach(i=>{i.loading='eager';});
+}
+
 function viewSeries(id){
   const s=SERIES.find(x=>x.id===id); clear();
   if(!s){location.hash='#/cat/series'; return;}
@@ -667,6 +680,7 @@ function viewMore(){
     ['#/cat/researchers','باحثين ومحاضرين','باحثون لا مراجع دينية'],
     ['#/talks','محاضرات ومناظرات','محاضرات ومناقشات ومناظرات'],
     ['#/shrine','العتبة الحسينية المقدسة','القناة الرسمية للعتبة'],
+    ['#/alawi','العتبة العلوية المقدسة','القناة الرسمية للعتبة'],
     ['#/cat/scholars','علماء ومحاضرين','محاضرات ومناظرات لكل عالم'],
     ['#/cat/reciters','رواديد','لطميات وقصائد لكل رادود'],
     ['#/cat/najaf','محرم في النجف','مواكب وتغطيات ومجالس'],
@@ -886,7 +900,7 @@ function themeSheet(){
 function viewTalks(){
   clear();
   const talks=(LIB.lectures||[]);
-  const debates=(LIB.programs||[]).concat(LIB.researchers||[]).concat(LIB.mervat||[]);
+  const debates=(LIB.programs||[]).concat(LIB.researchers||[]).concat(LIB.mervat||[]).concat(LIB.abbas||[]).concat(LIB.alawi||[]);
   app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>محاضرات ومناظرات</h1><p>${talks.length} محاضرة و${debates.length} مناقشة ومناظرة — الأحدث أولاً</p>`}));
   const all=talks.concat(debates);
   const f=el('div','filters');
@@ -918,12 +932,14 @@ function viewHome2(){
     s.appendChild(rail(newest.map(function(x){return posterPoem(x);}))); app.appendChild(s);
   }
   const tiles=el('div','tiles');
-  [['#/talks','محاضرات ومناظرات','محاضرات، مناقشات ومناظرات'],['#/shrine','العتبة الحسينية المقدسة',SHRINE.length+' مادة رسمية'],
+  [['#/talks','محاضرات ومناظرات','محاضرات، مناقشات ومناظرات'],['#/shrine','العتبة الحسينية المقدسة',SHRINE.length+' مادة رسمية'],['#/alawi','العتبة العلوية المقدسة',((LIB.alawi||[]).length)+' مادة رسمية'],
    ['#/cat/reciters','رواديد',RECITERS.length+' رادود'],['#/cat/films','أفلام ومسلسلات',((LIB.films||[]).length+SERIES.length)+' عمل']].forEach(function(t){
     const a=el('a','tile',`<b>${esc(t[1])}</b><span>${esc(t[2])}</span>`); a.href=t[0]; tiles.appendChild(a);
   });
   const st=el('section','section'); st.appendChild(sectionHead('تصفح بسرعة')); st.appendChild(tiles); app.appendChild(st);
   if(SHRINE.length){ const s=el('section','section'); s.appendChild(sectionHead('العتبة الحسينية المقدسة','#/shrine')); const r=el('div','cinema'); SHRINE.slice(0,12).forEach(function(x){r.appendChild(posterShrine(x));}); s.appendChild(r); app.appendChild(s); }
+  const ALAWI=LIB.alawi||[];
+  if(ALAWI.length){ const s=el('section','section'); s.appendChild(sectionHead('العتبة العلوية المقدسة','#/alawi')); const r=el('div','cinema'); ALAWI.slice(0,12).forEach(function(x){r.appendChild(posterAlawi(x));}); s.appendChild(r); app.appendChild(s); }
   const rec=topReciters(12);
   if(rec.length){
     const s=el('section','section'); s.appendChild(sectionHead('رواديد','#/cat/reciters'));
@@ -971,6 +987,7 @@ function route(){
   if(parts[0]==='reciter') return viewReciter(parts[1]);
   if(parts[0]==='shrine') return viewShrine();
   if(parts[0]==='talks') return viewTalks();
+  if(parts[0]==='alawi') return viewAlawi();
   if(parts[0]==='home2') return viewHome2();
   if(parts[0]==='live') return viewLive();
   if(parts[0]==='index') return viewIndex();
