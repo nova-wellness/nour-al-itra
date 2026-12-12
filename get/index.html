@@ -7,39 +7,14 @@
 <meta name="description" content="تحميل تطبيق نور العترة للأندرويد، أو تثبيته على الآيفون من المتصفح.">
 <meta name="theme-color" content="#06120D">
 <link rel="icon" href="../favicon-32.png" sizes="32x32">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#06120D;color:#f2ead6;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
-  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px 18px;line-height:1.75}
-.wrap{width:100%;max-width:420px;text-align:center}
-.mark{width:74px;height:74px;margin:0 auto 14px;border-radius:18px;
-  background:radial-gradient(circle at 50% 38%,#1c3b2c,#06120D 72%);border:1px solid rgba(233,185,73,.35);
-  display:grid;place-items:center;font-size:30px;color:#EEBE60}
-h1{font-size:23px;font-weight:800;letter-spacing:.2px;margin-bottom:6px;color:#f7edd4}
-.sub{font-size:13.5px;color:#a9b5a9;margin-bottom:22px}
-.btn{display:block;width:100%;padding:17px 20px;border:0;border-radius:16px;font-family:inherit;
-  font-size:18px;font-weight:800;color:#1a1206;background:linear-gradient(90deg,#EEBE60,#c8912b);
-  text-decoration:none;box-shadow:0 10px 26px rgba(0,0,0,.45)}
-.btn:active{transform:translateY(1px)}
-.note{font-size:12.5px;color:#9fae9f;margin-top:12px}
-.box{border:1px solid rgba(233,185,73,.22);border-radius:16px;padding:16px 14px;margin-top:18px;
-  background:linear-gradient(150deg,rgba(233,185,73,.10),rgba(0,0,0,.18));text-align:right}
-.box b{display:block;font-size:14.5px;margin-bottom:8px;color:#f0dfb8}
-.box ol{margin:0;padding-inline-start:20px;font-size:13px;color:#cfd8cf}
-.box li{margin-bottom:6px}
-.qr{width:190px;height:190px;margin:16px auto 8px;background:#f7f1e2;border-radius:12px;padding:8px}
-.qr svg{width:100%;height:100%;display:block}
-.small{font-size:11.5px;color:#8e9c8e;margin-top:16px}
-.ok{font-size:15px;color:#cfe3cf;margin-top:18px}
-a.plain{color:#EEBE60}
-</style>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{background:#06120D;color:#f2ead6;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px 18px;line-height:1.75}.wrap{width:100%;max-width:420px;text-align:center}.mark{width:74px;height:74px;margin:0 auto 14px;border-radius:18px;background:radial-gradient(circle at 50% 38%,#1c3b2c,#06120D 72%);border:1px solid rgba(233,185,73,.35);display:grid;place-items:center;font-size:30px;color:#EEBE60}h1{font-size:23px;font-weight:800;margin-bottom:6px;color:#f7edd4}.sub{font-size:13.5px;color:#a9b5a9;margin-bottom:20px}.btn{display:block;width:100%;padding:17px 20px;border:0;border-radius:16px;font-family:inherit;font-size:18px;font-weight:800;color:#1a1206;background:linear-gradient(90deg,#EEBE60,#c8912b);text-decoration:none;box-shadow:0 10px 26px rgba(0,0,0,.45)}.btn.ghost{background:none;color:#f2ead6;border:1px solid rgba(233,185,73,.35);box-shadow:none;font-size:15px;padding:13px 18px;margin-top:12px}.note{font-size:12.5px;color:#9fae9f;margin-top:12px}.box{border:1px solid rgba(233,185,73,.35);border-radius:16px;padding:16px 15px;margin-bottom:16px;background:linear-gradient(150deg,rgba(233,185,73,.14),rgba(0,0,0,.20));text-align:right}.box b{display:block;font-size:15px;margin-bottom:6px;color:#f0dfb8}.box p{font-size:13.5px;color:#cfd8cf}.box ol{margin:6px 0 0;padding-inline-start:20px;font-size:13px;color:#cfd8cf}.box li{margin-bottom:6px}.qr{width:190px;height:190px;margin:16px auto 8px;background:#f7f1e2;border-radius:12px;padding:8px}.qr svg{width:100%;height:100%;display:block}.small{font-size:11.5px;color:#8e9c8e;margin-top:16px}.ok{font-size:15px;color:#cfe3cf;margin-top:18px}a.plain{color:#EEBE60}#hint{display:none;margin-top:12px;border:1px solid rgba(233,185,73,.35);border-radius:14px;padding:12px 14px;font-size:13px;color:#f0dfb8;background:rgba(233,185,73,.10);text-align:right}</style>
 </head>
 <body>
-<div class="wrap" id="wrap">
+<div class="wrap">
   <div class="mark">&#9788;</div>
   <h1>نور العترة</h1>
   <p class="sub" id="sub">أفلام ومسلسلات وقصائد — من القنوات الرسمية</p>
-  <div id="body"></div>
+  <div id="main"></div>
   <p class="small">إصدار أندرويد 2.0 · يعمل بدون إنترنت للتصفح السريع</p>
 </div>
 <script>
@@ -47,39 +22,60 @@ a.plain{color:#EEBE60}
   var QR='<svgxmlns="http://www.w3.org/2000/svg"viewBox="003737"class="segno"><pathfill="#f7f1e2"d="M00h37v37h-37z"/><pathclass="qrline"stroke="#0b120e"d="M22.5h7m30h1m30h1m30h1m10h1m50h7m-331h1m50h1m10h1m10h2m10h2m20h1m20h3m30h1m50h1m-331h1m10h3m10h1m10h2m10h3m20h4m10h2m30h1m10h3m10h1m-331h1m10h3m10h1m10h1m60h1m50h1m10h2m10h1m10h3m10h1m-331h1m10h3m10h1m30h2m10h1m10h1m10h2m20h1m10h2m10h1m10h3m10h1m-331h1m50h1m30h1m10h1m30h2m20h3m30h1m50h1m-331h7m10h1m10h1m10h1m10h1m10h1m10h1m10h1m10h1m10h1m10h7m-251h2m10h1m20h1m30h1m30h1m10h1m-251h1m50h1m10h4m10h3m10h1m20h1m10h1m10h3m20h3m-321h1m20h3m10h1m10h1m10h2m10h3m10h2m20h3m30h3m-311h1m20h1m10h2m10h1m10h3m20h1m20h1m10h1m10h1m20h2m10h1m10h2m-291h1m30h1m20h3m10h2m30h1m20h1m10h1m20h4m10h1m-331h2m10h2m10h6m10h8m20h5m-281h1m20h1m30h3m40h1m10h1m30h1m20h1m20h2m10h1m10h2m-331h1m10h1m20h2m10h2m10h3m30h1m10h1m10h2m10h3m20h1m10h1m-321h1m20h2m30h1m10h1m10h4m30h1m30h3m20h3m10h1m-301h1m20h4m30h2m20h1m10h2m10h1m10h2m10h3m20h1m-331h1m30h2m70h8m20h1m20h1m20h2m10h1m-331h1m10h1m30h1m20h2m10h1m20h1m30h1m10h1m10h2m20h1m10h2m10h1m-331h3m10h1m20h1m20h2m10h2m10h3m10h1m10h2m10h1m20h5m-331h1m50h4m30h4m50h1m20h1m10h3m10h2m-331h6m10h1m30h1m10h1m20h3m10h2m10h1m30h4m-311h1m20h4m20h4m10h3m10h1m20h2m10h3m20h3m-321h1m10h4m20h4m10h2m110h6m-321h3m10h1m10h2m30h1m20h2m30h2m20h6m20h2m-251h1m20h2m10h3m20h2m20h2m30h1m10h1m10h1m-331h7m20h3m10h3m20h1m20h4m10h1m10h1m10h1m-311h1m50h1m20h1m10h1m10h2m10h1m20h1m20h3m30h4m-321h1m10h3m10h1m30h1m20h1m40h2m40h6m10h2m-331h1m10h3m10h1m30h3m10h1m10h1m40h1m10h1m10h1m10h2m10h3m-331h1m10h3m10h1m30h3m10h1m10h2m10h1m10h1m30h1m10h3m10h2m-331h1m50h1m20h3m10h4m10h3m20h1m20h3m10h1m-311h7m10h1m10h1m60h1m10h1m20h4m10h1m30h1"/></svg>';
   var APK='../apk/NourAlItra-2.0.apk';
   var ua=navigator.userAgent||'';
-  var inApp=/WhatsApp|Instagram|FBAN|FBAV|Line\/|Twitter/i.test(ua);
+  var inApp=/musical_ly|BytedanceWebview|trill|TikTok|Instagram|FBAN|FBAV|FB_IAB|Messenger|Telegram|Snapchat|WhatsApp|Line\//i.test(ua);
   var standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
   var ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   var android=/Android/i.test(ua);
-  var body=document.getElementById('body');
+  var main=document.getElementById('main');
   var sub=document.getElementById('sub');
+
+  function openInBrowserBox(){
+    return '<div class="box"><b>افتح اللينك من المتصفح</b>'
+      +'<p>إنت فاتح اللينك من جوه تطبيق (تيك توك أو واتساب أو انستجرام أو فيسبوك)، والتحميل مش بيشتغل من جوه التطبيقات دي.</p>'
+      +'<ol><li>اضغط القائمة (&#8942;) أو النقط الثلاثة فوق في الشمال.</li>'
+      +'<li>اختار «فتح في المتصفح» أو «Open in browser».</li>'
+      +'<li>في المتصفح هينزل التطبيق على طول.</li></ol></div>';
+  }
 
   if(standalone){
     sub.textContent='التطبيق مثبّت على جهازك';
-    body.innerHTML='<p class="ok">إنت جوه التطبيق بالفعل — مفيش حاجة تتحمّل تاني.</p>';
+    main.innerHTML='<p class="ok">إنت جوه التطبيق بالفعل — مفيش حاجة تتحمّل تاني.</p>';
     return;
   }
   if(ios){
     sub.textContent='التثبيت على الآيفون من متصفح سفاري';
-    body.innerHTML='<div class="box"><b>خطوتين على سفاري</b><ol>'
-      +'<li>افتح الصفحة دي من متصفح <b>سفاري</b> (مش من واتساب أو انستجرام).</li>'
+    main.innerHTML=(inApp?openInBrowserBox():'')+'<div class="box"><b>خطوتين على سفاري</b><ol>'
+      +'<li>افتح الصفحة دي من متصفح <b>سفاري</b>.</li>'
       +'<li>اضغط زر المشاركة في الأسفل، وبعدين «إضافة إلى الشاشة الرئيسية».</li>'
       +'<li>افتح «نور العترة» من الشاشة الرئيسية.</li></ol></div>'
       +'<p class="note">ملف APK ده للأندرويد بس، والآيفون بيثبّت التطبيق من المتصفح.</p>';
     return;
   }
   if(android){
+    if(inApp){
+      sub.textContent='خطوة واحدة قبل التحميل';
+      main.innerHTML=openInBrowserBox()
+        +'<a class="btn ghost" id="dl" href="'+APK+'" download>جرّب التحميل هنا</a>'
+        +'<p class="note">لو مشتغلش، ارجع للخطوات اللي فوق.</p>';
+      return;
+    }
     sub.textContent='حمّل التطبيق على موبايلك';
-    body.innerHTML='<a class="btn" id="dl" href="'+APK+'" download>تحميل التطبيق</a>'
+    main.innerHTML='<a class="btn" id="dl" href="'+APK+'" download>تحميل التطبيق</a>'
       +'<p class="note">لو التحميل مبدأش لوحده، اضغط الزر.</p>'
-      +(inApp?'<div class="box"><b>مهم</b><p style="font-size:13px;color:#cfd8cf">إنت فاتح اللينك من واتساب أو انستجرام، والدولابي مش بيشتغل من جواهم. اضغط القائمة (&#8942;) فوق واختار «فتح في المتصفح»، وبعدين اضغط الزر.</p></div>':'');
-    setTimeout(function(){ try{ var a=document.getElementById('dl'); if(a){ var u=a.href; location.href=u; } }catch(e){} },600);
+      +'<div id="hint">لو مفيش حاجة نزلت، افتح اللينك من متصفح كروم أو سفاري — التحميل من جوه تطبيقات زي تيك توك أو واتساب مش بيشتغل.</div>';
+    var started=false;
+    window.addEventListener('pagehide',function(){started=true;});
+    document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') started=true; });
+    var a=document.getElementById('dl');
+    a.addEventListener('click',function(){ started=true; });
+    setTimeout(function(){ try{ location.href=APK; }catch(e){} },600);
+    setTimeout(function(){ var h=document.getElementById('hint'); if(h&&!started) h.style.display='block'; },3000);
     return;
   }
   sub.textContent='افتح اللينك من موبايلك';
-  body.innerHTML='<div class="qr">'+QR+'</div>'
+  main.innerHTML='<div class="qr">'+QR+'</div>'
     +'<p class="note">صوّر الكود بكاميرا الموبايل، أو افتح اللينك ده من الموبايل.</p>'
-    +'<div class="box"><b>تحميل مباشر</b><p style="font-size:13px;color:#cfd8cf"><a class="plain" href="'+APK+'" download>ملف التطبيق للأندرويد (APK)</a></p></div>';
+    +'<div class="box"><b>تحميل مباشر</b><p><a class="plain" href="'+APK+'" download>ملف التطبيق للأندرويد (APK)</a></p></div>';
 })();
 </script>
 </body>
