@@ -905,7 +905,12 @@ function viewHome2(){
   [['قصائد ولطميات','poems','#/cat/poems'],['محرم في النجف','najaf','#/cat/najaf'],['أدعية وزيارات','duas','#/cat/duas'],['قرآن وتلاوات','quran','#/cat/quran']].forEach(function(b){
     const list=(LIB[b[1]]||[]).slice(0,14); if(!list.length) return;
     const s=el('section','section'); s.appendChild(sectionHead(b[0],b[2]));
-    const r=el('div','rail'); list.forEach(function(x){r.appendChild(card(x.id));}); s.appendChild(r); app.appendChild(s);
+    const r=el('div','rail');
+    list.forEach(function(x){
+      if(IDX[x.id]) r.appendChild(card(x.id));
+      else r.appendChild(posterTalk(x));
+    });
+    s.appendChild(r); app.appendChild(s);
   });
 }
 
