@@ -404,6 +404,7 @@ html[data-theme="light"] .more-list a,html[data-theme="light"] .more-list button
 
 
 /* ---------- font choice ---------- */
+html[data-font="nour"]{--font-body:'IBM Plex Sans Arabic','Tajawal',system-ui,sans-serif;--font-display:'Reem Kufi','Tajawal',system-ui,sans-serif}
 html[data-font="tajawal"]{--font-body:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;--font-display:'Tajawal',system-ui,sans-serif}
 html[data-font="amiri"]{--font-body:'Amiri','Tajawal',system-ui,serif;--font-display:'Amiri','Tajawal',serif}
 html[data-font="aref"]{--font-body:'Aref Ruqaa','Tajawal',system-ui,serif;--font-display:'Aref Ruqaa','Tajawal',serif}

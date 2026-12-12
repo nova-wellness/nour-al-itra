@@ -775,7 +775,7 @@ function applyTheme(t){
 function themeSheet(){
   const old=$('#th-sheet'); if(old) old.remove();
   const curT=document.documentElement.getAttribute('data-theme')||'gold';
-  const curF=document.documentElement.getAttribute('data-font')||'tajawal';
+  const curF=document.documentElement.getAttribute('data-font')||'nour';
   const curR=document.documentElement.getAttribute('data-radius')||'soft';
   const s=el('div','sheet install-sheet'); s.id='th-sheet';
   s.innerHTML=`<div class="sheet-head"><b>المظهر</b>
@@ -1169,7 +1169,7 @@ if(_setBtn) _setBtn.addEventListener('click',themeSheet);
 
 /* ---------- boot ---------- */
 applyTheme(load(STORE.theme,'gold'));
-applyFont(load(STORE.font,'tajawal'));
+applyFont(load(STORE.font,'nour'));
 applyRadius(load(STORE.radius,'soft'));
 const sp=$('#splash');
 if(sp&&/nosplash/.test(location.search)){sp.classList.add('gone'); sp.style.display='none';}
