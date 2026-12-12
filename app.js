@@ -658,7 +658,7 @@ function viewFavs(){
 
 function viewAbout(){
   clear();
-  app.appendChild(Object.assign(el('div','page-head'),{innerHTML:'<h1>عن التطبيق</h1><p>نور العترة — الإصدار 1.1</p>'}));
+  app.appendChild(Object.assign(el('div','page-head'),{innerHTML:'<h1>عن التطبيق</h1><p>نور العترة — الإصدار 2.0</p>'}));
   const n=el('div','note');
   n.innerHTML=`تطبيق <b>نور العترة</b> يجمع أفلاماً ومسلسلات وقصائد ولطميات وأدعية وزيارات وبثاً مباشراً في مكان واحد.<br><br>
   <b>المصادر:</b> كل المواد تُعرض من قنواتها الرسمية على يوتيوب. التطبيق لا يستضيف ملفات فيديو ولا يعيد نشرها.<br><br>
@@ -1179,7 +1179,7 @@ if(_bb) _bb.addEventListener('click',function(){
 window.addEventListener('hashchange',route);
 
 /* ---------- pwa / install ---------- */
-const APK_URL='NourAlItra-1.0.apk';
+const APK_URL='apk/NourAlItra-2.0.apk';
 const isStandalone=()=>(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 const isIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isAndroid=()=>/Android/i.test(navigator.userAgent);
