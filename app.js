@@ -54,7 +54,7 @@ CATKEYS.forEach(c=>{
   LIB[c].forEach(it=>{ it.t=cleanTxt(it.t); });
 });
 (LIB.series||[]).forEach(s=>{ (s.eps||[]).forEach(e=>{e.t=cleanTxt(e.t);}); s.eps=(s.eps||[]).filter(e=>e.t); });
-['films','series','kids','programs','mervat','researchers','poems','iran','docs','duas','lectures','quran','archive','adhan','new','marja'].forEach(c=>(LIB[c]||[]).forEach(it=>addItem(it,c)));
+['films','series','kids','programs','mervat','researchers','poems','iran','docs','duas','lectures','quran','archive','adhan','new','marja','zaidi'].forEach(c=>(LIB[c]||[]).forEach(it=>addItem(it,c)));
 (LIB.shrine||[]).forEach(it=>addItem(it,'shrine'));
 (LIB.alawi||[]).forEach(it=>addItem(it,'alawi'));
 (LIB.abbas||[]).forEach(it=>addItem(it,'abbas'));
@@ -479,6 +479,19 @@ function viewSeries(id){
   s.eps.forEach(e=>{const b=el('button','','ح '+e.n); b.type='button'; b.title=e.t; b.onclick=()=>play(e.id); eps.appendChild(b);});
   app.appendChild(eps);
   $('#start-series').onclick=()=>play(s.eps[0].id);
+}
+
+function posterZaidi(it){ return posterEl(it.id, it.t, 'رئيس الوزراء', it.d||'', ()=>play(it.id)); }
+function viewZaidi(){
+  clear();
+  const list=LIB.zaidi||[];
+  app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>علي فالح الزيدي</h1><p>${list.length} مادة — قرارات ولقاءات من المكتب الإعلامي لرئيس الوزراء</p>`}));
+  if(!list.length){ app.appendChild(el('div','note','المحتوى بيتحدّث من المكتب الإعلامي الرسمي.')); return; }
+  const s0=list[0];
+  app.appendChild(spotlightEl(s0,{kick:'الأحدث',tags:['رئيس الوزراء'],ch:'المكتب الإعلامي لرئيس الوزراء',details:function(){openDetails(s0.id);}}));
+  const s=el('section','section'); s.appendChild(sectionHead('قرارات ولقاءات'));
+  const g=el('div','pgrid'); list.forEach(function(x){ g.appendChild(posterZaidi(x)); }); s.appendChild(g); app.appendChild(s);
+  app.appendChild(el('div','note','كل المقاطع من المكتب الإعلامي لرئيس الوزراء على يوتيوب، وبتتحدّث من مصدرها الرسمي.'));
 }
 
 function viewLive(){
@@ -1071,7 +1084,7 @@ function viewHome2(){
   /* 5 — tiles, then the official-shrine rails. */
   const tiles=el('div','tiles');
   [['#/talks','محاضرات ومناظرات','محاضرات، مناقشات ومناظرات'],['#/shrine','العتبة الحسينية المقدسة',SHRINE.length+' مادة رسمية'],['#/alawi','العتبة العلوية المقدسة',((LIB.alawi||[]).length)+' مادة رسمية'],
-   ['#/cat/reciters','رواديد',RECITERS.length+' رادود'],['#/cat/films','أفلام ومسلسلات',((LIB.films||[]).length+SERIES.length)+' عمل']].forEach(function(t){
+   ['#/zaidi','علي فالح الزيدي','قرارات ولقاءات رئيس الوزراء'],['#/cat/reciters','رواديد',RECITERS.length+' رادود'],['#/cat/films','أفلام ومسلسلات',((LIB.films||[]).length+SERIES.length)+' عمل']].forEach(function(t){
     const a=el('a','tile',`<b>${esc(t[1])}</b><span>${esc(t[2])}</span>`); a.href=t[0]; tiles.appendChild(a);
   });
   const st=el('section','section'); st.appendChild(sectionHead('تصفح بسرعة')); st.appendChild(tiles); app.appendChild(st);
@@ -1135,6 +1148,7 @@ function route(){
   if(parts[0]==='alawi') return viewAlawi();
   if(parts[0]==='home2') return viewHome2();
   if(parts[0]==='live') return viewLive();
+  if(parts[0]==='zaidi') return viewZaidi();
   if(parts[0]==='index') return viewIndex();
   if(parts[0]==='favs') return viewFavs();
   if(parts[0]==='about') return viewAbout();
