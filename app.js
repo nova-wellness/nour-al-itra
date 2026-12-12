@@ -956,14 +956,31 @@ function viewTalks(sub){
 }
 
 /* ---------- proposed home (preview only, not wired to #/home yet) ---------- */
+function liveChip(c){
+  const b=el('button','livechip'); b.type='button';
+  b.innerHTML='<span class="dot '+(c.live?'on':'')+'"></span><b>'+esc(c.name)+'</b><span>'+(c.live?'مباشر الآن':'اضغط للبث')+'</span>';
+  b.onclick=function(){openLive(c);};
+  return b;
+}
+function installStrip(){
+  if(isStandalone()) return null;
+  try{ if(localStorage.getItem('ni_install_off')==='1') return null; }catch(e){}
+  const wrap=el('div','ib-strip'); wrap.id='ib-strip';
+  wrap.innerHTML='<img class="ib-icon" src="icon-192.png" alt=""><div class="ib-txt"><b>ثبّت «نور العترة»</b><span>يفتح في ثانية، بدون متصفح</span></div>'
+    +'<button class="btn gold ib-btn" id="ib-install2" type="button">تثبيت</button>'
+    +'<button class="ib-x" id="ib-x" type="button" aria-label="إخفاء">&times;</button>';
+  setTimeout(function(){
+    const b=document.getElementById('ib-install2'); if(b) b.onclick=doInstall;
+    const x=document.getElementById('ib-x');
+    if(x) x.onclick=function(){ try{localStorage.setItem('ni_install_off','1');}catch(e){} wrap.remove(); };
+  },0);
+  return wrap;
+}
 function viewHome2(){
   clear();
-  const welcome=el('div','welcome'); welcome.textContent='دكتور نون ترحب بكم'; app.appendChild(welcome);
-  if(!isStandalone()) app.appendChild(installCard());
-  const hist=load(STORE.hist,[]).filter(function(h){return IDX[h.id];}).slice(0,10);
-  if(hist.length){const s=el('section','section'); s.appendChild(sectionHead('أكمل المشاهدة')); s.appendChild(rail(hist.map(function(h){return card(h.id);}))); app.appendChild(s);}
-  /* أفلام ومسلسلات first: the app should read as a screen, not a poem shelf.
-     Series lead because that is where the depth is; films follow. */
+  const wm=el('div','welcome-mini'); wm.textContent='دكتور نون ترحب بكم'; app.appendChild(wm);
+
+  /* 1 — مسلسلات وأفلام: the reason anyone opened the app. */
   (function(){
     const cards=[];
     const khatem=(LIB.alawi||[]).find(function(x){return /خاتم الأوصياء/.test(x.t||'');});
@@ -979,12 +996,32 @@ function viewHome2(){
     const s=el('section','section'); s.appendChild(sectionHead('مسلسلات وأفلام','#/cat/series'));
     const r=el('div','rail'); cards.forEach(function(c){r.appendChild(c);}); s.appendChild(r); app.appendChild(s);
   })();
+
+  /* 2 — بث مباشر: an IPTV app that hides its channels has no point. */
+  if(LIVE.length){
+    const s=el('section','section'); s.appendChild(sectionHead('بث مباشر','#/live'));
+    const r=el('div','rail live-rail'); LIVE.forEach(function(c){r.appendChild(liveChip(c));}); s.appendChild(r); app.appendChild(s);
+  }
+
+  /* 3 — جديد, de-duplicated by channel, badge carries the real date. */
   const seenCh={};
   const newest=(LIB.poems||[]).filter(function(x){ if(!x.ch) return true; if(seenCh[x.ch]) return false; seenCh[x.ch]=1; return true; }).slice(0,14);
   if(newest.length){
-    const s=el('section','section'); s.appendChild(sectionHead('الأحدث على نور العترة','#/cat/poems'));
-    s.appendChild(rail(newest.map(function(x){return posterPoem(x);}))); app.appendChild(s);
+    const s=el('section','section'); s.appendChild(sectionHead('جديد على نور العترة','#/cat/poems'));
+    s.appendChild(rail(newest.map(function(x){
+      return posterEl(x.id, x.t, sinceText(x.ts)||'جديد', x.d||'', function(){play(x.id);});
+    })));
+    app.appendChild(s);
   }
+
+  /* 4 — أكمل المشاهدة only when there is something to continue. */
+  const hist=load(STORE.hist,[]).filter(function(h){return IDX[h.id];}).slice(0,10);
+  if(hist.length){
+    const s=el('section','section'); s.appendChild(sectionHead('أكمل المشاهدة'));
+    s.appendChild(rail(hist.map(function(h){return card(h.id);}))); app.appendChild(s);
+  }
+
+  /* 5 — tiles, then the official-shrine rails. */
   const tiles=el('div','tiles');
   [['#/talks','محاضرات ومناظرات','محاضرات، مناقشات ومناظرات'],['#/shrine','العتبة الحسينية المقدسة',SHRINE.length+' مادة رسمية'],['#/alawi','العتبة العلوية المقدسة',((LIB.alawi||[]).length)+' مادة رسمية'],
    ['#/cat/reciters','رواديد',RECITERS.length+' رادود'],['#/cat/films','أفلام ومسلسلات',((LIB.films||[]).length+SERIES.length)+' عمل']].forEach(function(t){
@@ -1018,9 +1055,10 @@ function viewHome2(){
     });
     s.appendChild(r); app.appendChild(s);
   });
-}
 
-/* ---------- router ---------- */
+  /* 6 — install strip last: it is an offer, not the front door. */
+  const strip=installStrip(); if(strip) app.appendChild(strip);
+}
 function route(){
   const h=location.hash||'#/home';
   const raw=h.replace('#/','');

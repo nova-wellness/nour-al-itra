@@ -482,3 +482,32 @@ html[data-theme="light"] .pmt{background:rgba(255,255,255,.86);color:#2A2318}
  border:1px solid var(--line);border-radius:var(--r2);padding:13px 14px;background:linear-gradient(150deg,rgba(233,185,73,.14),rgba(0,0,0,.12))}
 .occb b{font-size:14.5px;font-weight:800}
 .occb span{font-size:12px;color:var(--muted);font-weight:700}
+
+/* ---------- home rebuild: cards size to their content, no empty blocks ---------- */
+.rail{align-items:flex-start}
+.grid{align-items:start}
+.card h3{min-height:0}
+.card p{margin-bottom:9px}
+.card{align-self:flex-start}
+
+/* the welcome words, as one small line under the header - not a band */
+.welcome-mini{padding:2px 16px 0;text-align:center;font-size:11.5px;font-weight:700;letter-spacing:.2px;color:var(--gold2);opacity:.9}
+
+/* live channels: a compact rail of dots and names */
+.live-rail{gap:9px}
+.livechip{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:999px;
+  border:1px solid rgba(233,185,73,.26);background:linear-gradient(150deg,rgba(233,185,73,.14),rgba(0,0,0,.20));
+  color:var(--text);font-family:inherit;font-size:12.5px;font-weight:800;white-space:nowrap;scroll-snap-align:start}
+.livechip span:last-child{font-size:10.5px;font-weight:700;color:var(--muted)}
+.livechip .dot{width:8px;height:8px;border-radius:50%;background:#5a5a5a;flex:0 0 auto}
+.livechip .dot.on{background:#ff3b30;animation:pulse 1.6s infinite}
+
+/* install: one slim dismissible strip at the very bottom */
+.ib-strip{display:flex;align-items:center;gap:10px;margin:18px 14px 26px;padding:10px 12px;border-radius:14px;
+  border:1px solid rgba(233,185,73,.22);background:linear-gradient(150deg,rgba(233,185,73,.12),rgba(0,0,0,.18))}
+.ib-strip .ib-icon{width:30px;height:30px;border-radius:8px;flex:0 0 auto}
+.ib-strip .ib-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+.ib-strip .ib-txt b{font-size:12px;font-weight:800}
+.ib-strip .ib-txt span{font-size:10.5px;color:var(--muted)}
+.ib-strip .ib-btn{padding:7px 14px;font-size:12px;flex:0 0 auto}
+.ib-strip .ib-x{flex:0 0 auto;width:22px;height:22px;border:0;background:none;color:var(--muted);font-size:18px;line-height:1;font-family:inherit;padding:0}
