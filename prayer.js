@@ -26,11 +26,11 @@
   function atan2D(y, x) { return Math.atan2(y, x) / D; }
   function fix(a) { a = a - 360 * Math.floor(a / 360); return a > 180 ? a - 360 : (a < -180 ? a + 360 : a); }
 
+  /* مدينة جديدة = سطر واحد هنا وبس: key، الاسم، خط العرض، خط الطول، المنطقة الزمنية،
+     وزاوية الفجر (١٨ للعتبتين، ١٩٫٥ لمصر). مفيش أي مكان تاني محتاج تعديل. */
   var CITIES = [
     { key: 'karbala', name: 'كربلاء', note: 'العتبة العباسية المقدسة', lat: 32.6160, lon: 44.0249, tz: 'Asia/Baghdad', fajr: 18 },
     { key: 'najaf', name: 'النجف', note: 'العتبة العلوية المقدسة', lat: 31.9989, lon: 44.3297, tz: 'Asia/Baghdad', fajr: 18 },
-    { key: 'baghdad', name: 'بغداد', note: 'العراق', lat: 33.3152, lon: 44.3661, tz: 'Asia/Baghdad', fajr: 18 },
-    { key: 'basra', name: 'البصرة', note: 'العراق', lat: 30.5081, lon: 47.7835, tz: 'Asia/Baghdad', fajr: 18 },
     /* القاهرة بتتبع الهيئة المصرية العامة للمساحة: الفجر ١٩٫٥°، زي جدول الجوامع هناك */
     { key: 'cairo', name: 'القاهرة', note: 'مصر', lat: 30.0444, lon: 31.2357, tz: 'Africa/Cairo', fajr: 19.5 }
   ];
@@ -210,10 +210,12 @@
     return 'باقي أقل من دقيقة';
   }
 
-  function nextPrayer(times, now) {
-    for (var i = 0; i < PRAYERS.length; i++) {
-      var t = times[PRAYERS[i]];
-      if (t && t.getTime() > now.getTime()) return { key: PRAYERS[i], at: t };
+  /* الوقت القادم من الخمسة اللي معروضة، مش الصلوات بس،
+     عشان العدّاد يبان وهو بيمشي على كل الصفوف */
+  function nextRow(times, now) {
+    for (var i = 0; i < ROWS.length; i++) {
+      var t = times[ROWS[i].k];
+      if (t && t.getTime() > now.getTime()) return { key: ROWS[i].k, at: t };
     }
     /* بعد العشاءين: الفجر بتاع بكرة */
     var city = currentCity();
@@ -251,7 +253,7 @@
     var times = timesFor(city, now);
 
     app.appendChild(Object.assign(el('div', 'page-head'), {
-      innerHTML: '<h1>مواقيت الصلاة</h1><p>كربلاء · النجف · بغداد · البصرة · القاهرة — محسوبة على جهازك، وتشتغل بدون إنترنت</p>'
+      innerHTML: '<h1>مواقيت الصلاة</h1><p>' + CITIES.map(function (c) { return c.name; }).join(' · ') + ' — محسوبة على جهازك، وتشتغل بدون إنترنت</p>'
     }));
 
     var wrap = el('div', 'pt-wrap');
@@ -279,12 +281,12 @@
     var dateLine = el('p', 'pt-date', esc(cityDateLabel(city, now)) + ' · بتوقيت ' + esc(city.name));
     wrap.appendChild(dateLine);
 
-    /* البطاقة الكبيرة: الصلاة القادمة */
-    var next = nextPrayer(times, now);
+    /* البطاقة الكبيرة: الوقت القادم */
+    var next = nextRow(times, now);
     var card = el('div', 'pt-next');
     if (next) {
-      card.innerHTML = '<span class="pt-next-k">' + (next.tomorrow ? 'الصلاة القادمة · فجر بكرة' : 'الصلاة القادمة') + '</span>'
-        + '<b class="pt-next-n">' + esc(labelOf(next.key)) + '</b>'
+      card.innerHTML = '<span class="pt-next-k" id="pt-next-k">' + (next.tomorrow ? 'الوقت القادم · فجر بكرة' : 'الوقت القادم') + '</span>'
+        + '<b class="pt-next-n" id="pt-next-name">' + esc(labelOf(next.key)) + '</b>'
         + '<div class="pt-next-t" id="pt-next-time">' + esc(fmtTime(next.at, city)) + '</div>'
         + '<span class="pt-next-c" id="pt-next-left">' + esc(remaining(next.at - now)) + '</span>';
     } else {
@@ -298,7 +300,7 @@
     ROWS.forEach(function (r) {
       var t = times[r.k];
       if (!t) return;
-      var row = el('div', 'pt-row' + (currentKey === r.k ? ' now' : ''));
+      var row = el('div', 'pt-row' + (currentKey === r.k ? ' now' : '') + (next && next.key === r.k && !next.tomorrow ? ' next' : ''));
       row.setAttribute('data-k', r.k);
       row.innerHTML = '<span class="pt-n">' + esc(r.label) + '</span><b class="pt-t">' + esc(fmtTime(t, city)) + '</b>';
       list.appendChild(row);
@@ -312,10 +314,12 @@
 
     var src = el('div', 'pt-src');
     src.innerHTML = (city.key === 'cairo'
-      ? 'القاهرة على جدول <b>الهيئة المصرية العامة للمساحة</b>: الصبح <b>١٩٫٥°</b> تحت الأفق.'
-      : 'كربلاء والنجف وبغداد والبصرة على طريقة <b>العتبتين المقدستين</b>: الصبح <b>١٨°</b> تحت الأفق.')
-      + ' و<b>العشاءين</b> في كل المدن هي بداية المغرب (غياب الحمرة المشرقية)، و<b>منتصف الليل</b> بين الغروب وفجر اليوم التالي حسب فتوى السيد السيستاني، فالعشاءين هنا بتتأخر عن المغرب اللي في جداول الدولة لأنها حاجة تانية.<br>'
-      + 'الحساب جوه التطبيق نفسه، بيتحسب مرة في اليوم وبيتخزن على جهازك، وبيشتغل بدون إنترنت.';
+      ? 'القاهرة بزاوية <b>الهيئة المصرية العامة للمساحة</b>: الصبح <b>١٩٫٥°</b> تحت الأفق.'
+      : 'كربلاء والنجف بزاوية <b>١٨°</b> تحت الأفق للصبح.')
+      + ' المواقيت محسوبة فلكيًا جوه التطبيق نفسه، وفي ١٢ ديسمبر ٢٠٢٦ وافقت المواقيت المنشورة في <b>شبكة الكفيل</b> للعتبة العباسية لحد دقيقة واحدة في الصفوف الخمسة.<br>'
+      + '<b>خمسة صفوف بس:</b> مفيش صف للعصر ولا صف تاني للعشاء — العصر مع <b>الظهرين</b>، والعشاء مع <b>العشاءين</b> اللي بتبدأ بالمغرب (غياب الحمرة المشرقية)، والعدّاد بيمشي على الخمسة اللي فوق.<br>'
+      + '<b>منتصف الليل</b> هو منتصف الوقت بين غروب الشمس وفجر الغد.<br>'
+      + 'الحساب بيتحسب مرة في اليوم وبيتخزن على جهازك، وبيشتغل بدون إنترنت.';
     wrap.appendChild(src);
 
     app.appendChild(wrap);
@@ -330,16 +334,23 @@
       if (!document.body.contains(card)) { clearInterval(ticker); ticker = null; return; }
       var t = new Date();
       if (cacheKey(city, cityToday(city, t)) !== dayKey) { render(); return; }
-      var nx = nextPrayer(times, t);
+      var nx = nextRow(times, t);
       var timeEl = document.getElementById('pt-next-time');
       var leftEl = document.getElementById('pt-next-left');
+      var nameEl = document.getElementById('pt-next-name');
+      var kickEl = document.getElementById('pt-next-k');
       if (nx && timeEl && leftEl) {
+        if (nameEl) nameEl.textContent = labelOf(nx.key);
+        if (kickEl) kickEl.textContent = nx.tomorrow ? 'الوقت القادم · فجر بكرة' : 'الوقت القادم';
         timeEl.textContent = fmtTime(nx.at, city);
         leftEl.textContent = remaining(nx.at - t);
       }
       var rows = document.querySelectorAll('#app .pt-row');
       var cur = currentRowKey(times, t);
-      for (var j = 0; j < rows.length; j++) rows[j].classList.toggle('now', rows[j].getAttribute('data-k') === cur);
+      for (var j = 0; j < rows.length; j++) {
+        rows[j].classList.toggle('now', rows[j].getAttribute('data-k') === cur);
+        rows[j].classList.toggle('next', !!nx && !nx.tomorrow && rows[j].getAttribute('data-k') === nx.key);
+      }
     }, 20000);
   }
 

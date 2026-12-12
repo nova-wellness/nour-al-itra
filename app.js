@@ -464,6 +464,9 @@ function viewAlawi(){
 }
 
 function viewSeries(id){
+  /* الهاش بيرجّع المعرّف مشفّر (%D8%AD…) لأن معظم معرّفات المسلسلات عربية،
+     فبنفكّه هنا زي viewSpeaker، وإلا ٢٥ مسلسل من ٣٠ بيرجعوا للقائمة */
+  try{ id=decodeURIComponent(id||''); }catch(e){}
   const s=SERIES.find(x=>x.id===id); clear();
   if(!s){location.hash='#/cat/series'; return;}
   const hero=el('section','series-hero');
@@ -617,7 +620,7 @@ function viewMore(){
   app.appendChild(Object.assign(el('div','page-head'),{innerHTML:'<h1>المزيد</h1><p>أقسام وإعدادات</p>'}));
   const list=el('div','more-list');
   const rows=[
-    ['#/prayer','مواقيت الصلاة','كربلاء والنجف وبغداد والبصرة والقاهرة'],
+    ['#/prayer','مواقيت الصلاة','كربلاء والنجف والقاهرة'],
     ['#/index','الفهرس','كل الأقسام وأعدادها'],
     ['#/live','بث مباشر','القنوات الرسمية'],
     ['#/cat/adhan','أذان المراقد','الأذان من العتبات'],

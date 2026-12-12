@@ -660,3 +660,9 @@ body.kids-lock{padding-bottom:24px}
 .qib-hint{color:var(--text);font-size:13px;line-height:1.7;margin:0 6px 12px}
 .qib-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .qib-note{color:var(--muted);font-size:11.5px;line-height:1.8;margin:14px 4px 0}
+
+/* ---------- مواقيت الصلاة: الصف اللي جاي ---------- */
+.pt-row.next{position:relative}
+.pt-row.next:before{content:"";position:absolute;inset-inline-start:0;top:11px;bottom:11px;width:3px;border-radius:3px;
+  background:linear-gradient(180deg,var(--gold),var(--crimson))}
+.pt-row.next .pt-n{color:var(--gold2)}
