@@ -531,3 +531,25 @@ h1,h2,h3,.section-head h2,.page-head h1,.page-head h2,.brand-txt,.tabbar a,.spot
 .tile b{line-height:1.4}
 .livechip b{line-height:1.4}
 .card p,.pmt,.poster .pb,.poster .pm,.card .badge{letter-spacing:0}
+
+
+/* ---------- hero: centred title block with two actions ---------- */
+.spot .sb{inset:auto 14px 12px;text-align:center}
+.spot .sk{text-align:center;margin-bottom:6px}
+.spot h2{font-size:21px;margin:0 0 8px}
+.spot .tags{justify-content:center;margin-bottom:8px}
+.spot .sch{font-size:11.5px;font-weight:600;color:#e6d5ab;opacity:.92;margin:0 0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spot .sact{display:flex;gap:10px;justify-content:center;align-items:center}
+.spot .play{display:inline-flex;align-items:center;gap:7px}
+.spot .play.dark{background:rgba(9,14,11,.78);color:#f2e4c4;border:1px solid rgba(233,185,73,.42)}
+.spot .play.dark:active{background:rgba(9,14,11,.92)}
+
+/* ---------- one rail fade utility, used by every rail ---------- */
+.rail,.cinema,.recrow,.live-rail{
+  -webkit-mask-image:linear-gradient(to left,#000 0,#000 calc(100% - 26px),transparent 100%);
+  mask-image:linear-gradient(to left,#000 0,#000 calc(100% - 26px),transparent 100%);
+}
+html[dir="ltr"] .rail,html[dir="ltr"] .cinema,html[dir="ltr"] .recrow,html[dir="ltr"] .live-rail{
+  -webkit-mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 26px),transparent 100%);
+  mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 26px),transparent 100%);
+}

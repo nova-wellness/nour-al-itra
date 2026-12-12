@@ -224,7 +224,8 @@ function spotlightEl(item,opts){
   sp.innerHTML=`<div class="pfall">${esc(title.trim().charAt(0))}</div>
     <img alt="" src="${thumb(id,'mqdefault.jpg')}"><div class="sv"></div>
     <div class="sb"><div class="sk">${esc(opts.kick||'')}</div><h2>${esc(title)}</h2>
-    <div class="tags">${tags}</div><button class="play" type="button">شاهد الآن</button></div>`;
+    <div class="tags">${tags}</div>${opts.ch?`<div class="sch">${esc(opts.ch)}</div>`:''}
+    <div class="sact"><button class="play" type="button"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>شاهد الآن</button>${opts.details?'<button class="play dark" type="button">تفاصيل</button>':''}</div></div>`;
   const img=sp.querySelector('img');
   const chain=['hqdefault','mqdefault']; let ci=0;
   img.onerror=function(){
@@ -236,6 +237,8 @@ function spotlightEl(item,opts){
   hi.onload=function(){ if(hi.naturalWidth>=480 && img.style.display!=='none'){ img.src=hi.src; } };
   hi.src=thumb(id,'maxresdefault.jpg');
   sp.querySelector('.play').onclick=()=>play(id);
+  const dbtn=sp.querySelector('.play.dark');
+  if(dbtn) dbtn.onclick=function(){ if(opts.details) opts.details(); };
   return sp;
 }
 function posterSeries(s){ return posterEl(s.cover||(s.eps[0]&&s.eps[0].id), s.name, 'مسلسل', s.eps.length+' حلقة', ()=>{location.hash='#/series/'+s.id;}); }
@@ -360,7 +363,7 @@ function viewCat(key,params){
     app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>أفلام</h1><p>${fl.length} فيلم — مشاهدة كاملة من القنوات الرسمية</p>`}));
     if(fl.length){
       const f0=fl[0];
-      app.appendChild(spotlightEl(f0,{kick:'الفيلم المختار',tags:[{t:'فيلم',cls:'hot'},f0.d,f0.ch]}));
+      app.appendChild(spotlightEl(f0,{kick:'الفيلم المختار',tags:[{t:'فيلم',cls:'hot'},f0.d],ch:f0.ch,details:function(){openDetails(f0.id);}}));
     }
     const g=el('div','pgrid'); fl.forEach(x=>g.appendChild(posterFilm(x))); app.appendChild(g); return;
   }
@@ -649,6 +652,22 @@ $('#btn-search-close').addEventListener('click',()=>{sheet.classList.add('hide')
 /* ---------- player ---------- */
 const player=$('#player'), frame=$('#player-frame');
 let current=null;
+function openDetails(id){
+  const it=IDX[id]; if(!it) return;
+  current=id;
+  player.classList.remove('hide'); document.body.style.overflow='hidden';
+  const fr=$('#player-frame');
+  fr.style.display=''; fr.src=`https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1&hl=ar`;
+  $('#btn-fav').style.display='';
+  $('#player-title').textContent=it.ch||'';
+  $('#player-name').textContent=it.t;
+  $('#player-sub').textContent=(it.d?it.d+' · ':'')+(it.ch||'');
+  const favs=load(STORE.fav,[]);
+  $('#btn-fav').textContent=favs.indexOf(id)>=0?'★ في المفضلة':'أضف للمفضلة';
+  $('#btn-next').classList.add('hide');
+  const strip=$('#player-eps'); if(strip) strip.innerHTML='';
+}
+
 function play(id){
   const it=IDX[id]; if(!it) return;
   current=id; sheet.classList.add('hide');
