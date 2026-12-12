@@ -362,8 +362,13 @@ function viewCat(key,params){
     const fl=(LIB.films||[]);
     app.appendChild(Object.assign(el('div','page-head'),{innerHTML:`<h1>أفلام</h1><p>${fl.length} فيلم — مشاهدة كاملة من القنوات الرسمية</p>`}));
     if(fl.length){
-      const f0=fl[0];
-      app.appendChild(spotlightEl(f0,{kick:'الفيلم المختار',tags:[{t:'فيلم',cls:'hot'},f0.d],ch:f0.ch,details:function(){openDetails(f0.id);}}));
+      /* the hero is the shop window, not a recency slot: a curated order by poster quality */
+      const byId={}; fl.forEach(function(x){ byId[x.id]=x; });
+      let feat=FEATURED_FILMS.map(function(id){ return byId[id]; }).filter(Boolean);
+      if(!feat.length) feat=fl.slice(0,4);
+      const f0=feat[0];
+      const ftags=[{t:'فيلم',cls:'hot'}]; if(f0.d) ftags.push(f0.d);
+      app.appendChild(spotlightEl(f0,{kick:'الفيلم المختار',tags:ftags,ch:f0.ch,details:function(){openDetails(f0.id);}}));
     }
     const g=el('div','pgrid'); fl.forEach(x=>g.appendChild(posterFilm(x))); app.appendChild(g); return;
   }
@@ -771,6 +776,7 @@ function inquirySheet(){
 
 /* ---------- themes ---------- */
 const THEMES=[['gold','ذهبي'],['yellow','أصفر'],['green','أخضر'],['red','أحمر'],['teal','فيروزي'],['blue','أزرق'],['violet','بنفسجي'],['maroon','كربلائي'],['night','ليلي'],['light','نهاري']];
+const FEATURED_FILMS=['VfQU2eIHtKI','zqZ4X_SiccU','tDP4LuOpg_A','Q6OjYJL6lKs'];
 const FONTS=[['nour','نور العترة','ريم كوفي + بلكس'],['tajawal','تجوال','عصري'],['amiri','أميري','نسخ'],['aref','عارف رقعة','عريض']];
 const RADII=[['sharp','حاد'],['soft','ناعم'],['round','دائري']];
 function applyFont(f){
