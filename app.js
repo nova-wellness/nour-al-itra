@@ -223,8 +223,8 @@ function spotlightEl(item,opts){
     : `<span class="tag${t.cls?' '+t.cls:''}">${esc(t.t)}</span>`).join('');
   sp.innerHTML=`<div class="pfall">${esc(title.trim().charAt(0))}</div>
     <img alt="" src="${thumb(id,'mqdefault.jpg')}"><div class="sv"></div>
-    <div class="sb"><div class="sk">${esc(opts.kick||'')}</div><h2>${esc(title)}</h2>
-    <div class="tags">${tags}</div>${opts.ch?`<div class="sch">${esc(opts.ch)}</div>`:''}
+    <div class="sb"><div class="sk">${esc(opts.kick||'')}</div>
+    <div class="tags">${tags}</div><h2>${esc(title)}</h2>${opts.ch?`<div class="sch">${esc(opts.ch)}</div>`:''}
     <div class="sact"><button class="play" type="button"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>شاهد الآن</button>${opts.details?'<button class="play dark" type="button">تفاصيل</button>':''}</div></div>`;
   const img=sp.querySelector('img');
   const chain=['hqdefault','mqdefault']; let ci=0;
