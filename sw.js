@@ -1,5 +1,5 @@
-const CACHE="nour-alitra-v77";
-const SHELL=['./','index.html','app.css','app.js','data.js','zaidi.js','prayer.js','manifest.webmanifest','icon-192.png','icon-512.png','fonts/amiri-ar.woff2','fonts/aref-ar.woff2'];
+const CACHE="nour-alitra-v78";
+const SHELL=['./','index.html','app.css','app.js','data.js','zaidi.js','prayer.js','qibla.js','manifest.webmanifest','icon-192.png','icon-512.png','fonts/amiri-ar.woff2','fonts/aref-ar.woff2'];
 self.addEventListener('install',e=>{self.skipWaiting();});
 self.addEventListener('message',e=>{ if(e.data==='skipWaiting') self.skipWaiting(); });
 self.addEventListener('activate',e=>{
